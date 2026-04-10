@@ -4,7 +4,11 @@ version = "0.1.0"
 description = "Professional briefing pipeline (EPIC-driven)."
 readme = "README.md"
 requires-python = ">=3.12"
-dependencies = []
+dependencies = [
+  "httpx",
+  "jsonschema",
+  "python-dotenv>=1.0.0",
+]
 
 [build-system]
 requires = ["hatchling"]

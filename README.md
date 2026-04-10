@@ -27,6 +27,27 @@ uv run ruff format --check .
 uv run pytest
 ```
 
+## EPIC-1（MVP）：契约→HTML→飞书文本
+
+### 准备环境变量（本机 `.env` 或系统环境变量）
+
+- `BRIEFING_FEISHU_APP_ID`
+- `BRIEFING_FEISHU_APP_SECRET`
+- `BRIEFING_FEISHU_CHAT_IDS=oc_xxx,oc_yyy`
+- `BRIEFING_FEISHU_RATE_LIMIT_MS=300`（可选，默认 300）
+
+### 一条命令跑通 E2E
+
+```bash
+uv run python -m professional_briefing.cli e2e
+```
+
+默认使用：
+
+- schema：`schemas/briefing-document.v0.json`
+- example：`examples/briefing-document.v0.example.json`
+- 输出 HTML：`demos/briefing.v0.html`
+
 ## CI
 
 本项目的 CI 在 **GitHub Actions 云端**运行（非本机）。
