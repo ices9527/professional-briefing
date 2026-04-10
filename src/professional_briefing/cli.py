@@ -7,8 +7,10 @@ from pathlib import Path
 try:
     from dotenv import load_dotenv as _load_dotenv
 except ImportError:  # pragma: no cover - venv 未同步依赖时仍可运行（需自行 export 变量）
+
     def _load_dotenv(_path: Path) -> None:
         return None
+
 
 from professional_briefing.config import load_feishu_config
 from professional_briefing.document import from_json
