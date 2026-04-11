@@ -27,12 +27,11 @@ def _featured_https_enclosure(domestic_kept: list[RssItem]) -> tuple[str | None,
     return None, None
 
 
-def build_briefing_document_dict(
-    client: httpx.Client, cfg: ComposeConfig
-) -> tuple[dict[str, Any], dict[str, Any]]:
-    issues: list[dict[str, str]] = []
-    date_iso = shanghai_today_iso()
-
+def _gather_domestic_items(
+    client: httpx.Client,
+    cfg: ComposeConfig,
+    issues: list[dict[str, str]],
+) -> list[RssItem]:
     domestic_ordered: list[RssItem] = []
     for url, default_src in cfg.domestic_feeds:
         items, err = fetch_rss_items(
@@ -44,7 +43,13 @@ def build_briefing_document_dict(
         if err:
             issues.append({"code": ErrorCode.RSS_FEED.value, "summary": err})
         domestic_ordered.extend(items)
+    return domestic_ordered
 
+
+def _dedupe_limit_domestic(
+    domestic_ordered: list[RssItem],
+    domestic_max: int,
+) -> list[RssItem]:
     seen_urls: set[str] = set()
     domestic_kept: list[RssItem] = []
     for it in domestic_ordered:
@@ -53,8 +58,77 @@ def build_briefing_document_dict(
             continue
         seen_urls.add(key)
         domestic_kept.append(it)
-    domestic_kept = domestic_kept[: cfg.domestic_max_bullets]
+    return domestic_kept[:domestic_max]
 
+
+def _intl_row_headline_url(row: dict[str, Any]) -> tuple[str, str] | None:
+    title_en = row.get("title")
+    link = row.get("url")
+    if not isinstance(title_en, str) or not title_en.strip():
+        return None
+    if not isinstance(link, str) or not link.strip().lower().startswith(("http://", "https://")):
+        return None
+    return title_en.strip(), link.strip()
+
+
+def _append_llm_skip_issue(issues: list[dict[str, str]], title_en: str) -> None:
+    clip = title_en.strip()
+    if len(clip) > 120:
+        clip = clip[:117] + "..."
+    issues.append(
+        {
+            "code": ErrorCode.LLM_TRANSLATE_SKIPPED.value,
+            "summary": f"国际要点翻译失败已跳过：{clip}",
+        }
+    )
+
+
+def _intl_row_to_bullet_or_issue(
+    client: httpx.Client,
+    cfg: ComposeConfig,
+    row: dict[str, Any],
+    issues: list[dict[str, str]],
+) -> str | None:
+    pair = _intl_row_headline_url(row)
+    if pair is None:
+        return None
+    title_en, link = pair
+    zh = translate_headline_zh(
+        client,
+        base_url=cfg.llm_base_url,
+        api_key=cfg.llm_api_key,
+        model=cfg.llm_model,
+        english_headline=title_en,
+        timeout_s=cfg.llm_timeout_s,
+    )
+    if zh is None:
+        _append_llm_skip_issue(issues, title_en)
+        return None
+    return f"【国际】{zh} {link}"
+
+
+def _international_bullets(
+    client: httpx.Client,
+    cfg: ComposeConfig,
+    av_rows: list[dict[str, Any]],
+    issues: list[dict[str, str]],
+) -> list[str]:
+    intl_bullets: list[str] = []
+    for row in av_rows[: cfg.international_limit]:
+        b = _intl_row_to_bullet_or_issue(client, cfg, row, issues)
+        if b:
+            intl_bullets.append(b)
+    return intl_bullets
+
+
+def build_briefing_document_dict(
+    client: httpx.Client, cfg: ComposeConfig
+) -> tuple[dict[str, Any], dict[str, Any]]:
+    issues: list[dict[str, str]] = []
+    date_iso = shanghai_today_iso()
+
+    domestic_ordered = _gather_domestic_items(client, cfg, issues)
+    domestic_kept = _dedupe_limit_domestic(domestic_ordered, cfg.domestic_max_bullets)
     dom_bullets = [f"【国内】{it.title}（{it.source}） {it.link}" for it in domestic_kept]
 
     av_rows, av_err = fetch_news_sentiment(
@@ -67,37 +141,7 @@ def build_briefing_document_dict(
     if av_err:
         issues.append({"code": ErrorCode.ALPHAVANTAGE.value, "summary": av_err})
 
-    intl_bullets: list[str] = []
-    for row in av_rows[: cfg.international_limit]:
-        title_en = row.get("title")
-        link = row.get("url")
-        if not isinstance(title_en, str) or not title_en.strip():
-            continue
-        if not isinstance(link, str) or not link.strip().lower().startswith(
-            ("http://", "https://")
-        ):
-            continue
-        zh = translate_headline_zh(
-            client,
-            base_url=cfg.llm_base_url,
-            api_key=cfg.llm_api_key,
-            model=cfg.llm_model,
-            english_headline=title_en,
-            timeout_s=cfg.llm_timeout_s,
-        )
-        if zh is None:
-            clip = title_en.strip()
-            if len(clip) > 120:
-                clip = clip[:117] + "..."
-            issues.append(
-                {
-                    "code": ErrorCode.LLM_TRANSLATE_SKIPPED.value,
-                    "summary": f"国际要点翻译失败已跳过：{clip}",
-                }
-            )
-            continue
-        intl_bullets.append(f"【国际】{zh} {link.strip()}")
-
+    intl_bullets = _international_bullets(client, cfg, av_rows, issues)
     bullets = dom_bullets + intl_bullets
 
     feat_url, feat_src = _featured_https_enclosure(domestic_kept)

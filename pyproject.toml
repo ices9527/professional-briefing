@@ -18,6 +18,7 @@ build-backend = "hatchling.build"
 dev = [
   "hatchling",
   "pytest",
+  "pytest-cov",
   "ruff",
 ]
 
@@ -32,8 +33,16 @@ target-version = "py312"
 line-length = 100
 
 [tool.ruff.lint]
-select = ["E", "F", "I", "UP", "B"]
+select = ["E", "F", "I", "UP", "B", "C901"]
+
+[tool.ruff.lint.mccabe]
+max-complexity = 5
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+addopts = [
+  "--cov=professional_briefing",
+  "--cov-report=term-missing",
+  "--cov-fail-under=55",
+]
 

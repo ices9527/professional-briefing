@@ -48,6 +48,31 @@ def _raise_for_feishu(resp: httpx.Response) -> None:
     raise RuntimeError(f"feishu_http_{resp.status_code}: {json.dumps(payload, ensure_ascii=False)}")
 
 
+def _send_failed_result(chat_id: str, detail: str) -> FeishuSendResult:
+    summary = ERROR_SPECS[ErrorCode.FEISHU_SEND_FAILED].message_template.format(detail=detail)
+    return FeishuSendResult(
+        ok=False,
+        chat_id=chat_id,
+        message_id=None,
+        error_code=ErrorCode.FEISHU_SEND_FAILED,
+        error_summary=summary,
+    )
+
+
+def _send_result_from_payload(payload: dict[str, Any], chat_id: str) -> FeishuSendResult:
+    if payload.get("code") != 0:
+        detail = str(payload.get("msg") or payload.get("code"))
+        return _send_failed_result(chat_id, detail)
+    data = payload.get("data") or {}
+    return FeishuSendResult(
+        ok=True,
+        chat_id=chat_id,
+        message_id=str(data.get("message_id") or ""),
+        error_code=None,
+        error_summary=None,
+    )
+
+
 def send_chat_message(
     client: httpx.Client,
     tenant_access_token: str,
@@ -71,38 +96,30 @@ def send_chat_message(
     )
 
     if resp.status_code >= 400:
-        summary = ERROR_SPECS[ErrorCode.FEISHU_SEND_FAILED].message_template.format(
-            detail=_http_error_detail(resp)
-        )
-        return FeishuSendResult(
-            ok=False,
-            chat_id=chat_id,
-            message_id=None,
-            error_code=ErrorCode.FEISHU_SEND_FAILED,
-            error_summary=summary,
-        )
+        return _send_failed_result(chat_id, _http_error_detail(resp))
 
     payload: dict[str, Any] = resp.json()
-    if payload.get("code") != 0:
-        summary = ERROR_SPECS[ErrorCode.FEISHU_SEND_FAILED].message_template.format(
-            detail=str(payload.get("msg") or payload.get("code"))
-        )
-        return FeishuSendResult(
-            ok=False,
-            chat_id=chat_id,
-            message_id=None,
-            error_code=ErrorCode.FEISHU_SEND_FAILED,
-            error_summary=summary,
-        )
+    return _send_result_from_payload(payload, chat_id)
 
-    data = payload.get("data") or {}
-    return FeishuSendResult(
-        ok=True,
-        chat_id=chat_id,
-        message_id=str(data.get("message_id") or ""),
-        error_code=None,
-        error_summary=None,
-    )
+
+def _upload_json_payload(resp: httpx.Response) -> tuple[dict[str, Any] | None, str | None]:
+    if resp.status_code >= 400:
+        return None, _http_error_detail(resp)
+    try:
+        payload: dict[str, Any] = resp.json()
+    except Exception:
+        return None, "上传响应非 JSON"
+    return payload, None
+
+
+def _image_key_from_upload_payload(payload: dict[str, Any]) -> tuple[str | None, str | None]:
+    if payload.get("code") != 0:
+        return None, str(payload.get("msg") or payload.get("code") or "上传失败")
+    img_data = payload.get("data") or {}
+    key = img_data.get("image_key")
+    if not isinstance(key, str) or not key:
+        return None, "响应缺少 image_key"
+    return key, None
 
 
 def upload_image_for_message(
@@ -120,22 +137,11 @@ def upload_image_for_message(
     except Exception as e:  # noqa: BLE001
         return None, f"上传请求失败: {e}"
 
-    if resp.status_code >= 400:
-        return None, _http_error_detail(resp)
+    payload, err = _upload_json_payload(resp)
+    if err or payload is None:
+        return None, err
 
-    try:
-        payload: dict[str, Any] = resp.json()
-    except Exception:
-        return None, "上传响应非 JSON"
-
-    if payload.get("code") != 0:
-        return None, str(payload.get("msg") or payload.get("code") or "上传失败")
-
-    img_data = payload.get("data") or {}
-    key = img_data.get("image_key")
-    if not isinstance(key, str) or not key:
-        return None, "响应缺少 image_key"
-    return key, None
+    return _image_key_from_upload_payload(payload)
 
 
 def get_tenant_token(client: httpx.Client, app_id: str, app_secret: str) -> FeishuToken:

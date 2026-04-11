@@ -38,52 +38,78 @@ def _child_text(el: ET.Element, name: str) -> str | None:
     return None
 
 
-def parse_rss_xml(xml: str, *, default_source: str) -> tuple[list[RssItem], str]:
-    root = ET.fromstring(xml)
-    channel_title = default_source
-    channel_el = None
+def _first_channel(root: ET.Element) -> ET.Element | None:
     for ch in list(root):
         if _local_tag(ch.tag).lower() == "channel":
-            channel_el = ch
-            break
-    if channel_el is not None:
-        t = _child_text(channel_el, "title")
-        if t:
-            channel_title = t
+            return ch
+    return None
 
-    items: list[RssItem] = []
+
+def _channel_title(channel_el: ET.Element | None, default_source: str) -> str:
+    if channel_el is None:
+        return default_source
+    t = _child_text(channel_el, "title")
+    return t if t else default_source
+
+
+def _items_under_channel(channel_el: ET.Element) -> list[ET.Element]:
     item_els: list[ET.Element] = []
+    for ch in list(channel_el):
+        if _local_tag(ch.tag).lower() == "item":
+            item_els.append(ch)
+    return item_els
+
+
+def _items_from_root_iter(root: ET.Element) -> list[ET.Element]:
+    item_els: list[ET.Element] = []
+    for el in root.iter():
+        if _local_tag(el.tag).lower() == "item":
+            item_els.append(el)
+    return item_els
+
+
+def _collect_item_elements(channel_el: ET.Element | None, root: ET.Element) -> list[ET.Element]:
     if channel_el is not None:
-        for ch in list(channel_el):
-            if _local_tag(ch.tag).lower() == "item":
-                item_els.append(ch)
-    else:
-        for el in root.iter():
-            if _local_tag(el.tag).lower() == "item":
-                item_els.append(el)
+        return _items_under_channel(channel_el)
+    return _items_from_root_iter(root)
 
+
+def _first_enclosure_url(item_el: ET.Element) -> str | None:
+    for ch in list(item_el):
+        if _local_tag(ch.tag).lower() != "enclosure":
+            continue
+        u = ch.attrib.get("url")
+        if u and str(u).strip().lower().startswith(("http://", "https://")):
+            return str(u).strip()
+    return None
+
+
+def _item_to_rss_item(item_el: ET.Element, channel_title: str) -> RssItem | None:
+    title = _child_text(item_el, "title") or ""
+    link = _child_text(item_el, "link") or ""
+    pub = _child_text(item_el, "pubDate") or _child_text(item_el, "published")
+    enclosure_url = _first_enclosure_url(item_el)
+    if not (title and link):
+        return None
+    return RssItem(
+        title=title.strip(),
+        link=link.strip(),
+        source=channel_title,
+        published=pub,
+        enclosure_url=enclosure_url,
+    )
+
+
+def parse_rss_xml(xml: str, *, default_source: str) -> tuple[list[RssItem], str]:
+    root = ET.fromstring(xml)
+    channel_el = _first_channel(root)
+    channel_title = _channel_title(channel_el, default_source)
+    item_els = _collect_item_elements(channel_el, root)
+    items: list[RssItem] = []
     for it in item_els:
-        title = _child_text(it, "title") or ""
-        link = _child_text(it, "link") or ""
-        pub = _child_text(it, "pubDate") or _child_text(it, "published")
-        enclosure_url: str | None = None
-        for ch in list(it):
-            if _local_tag(ch.tag).lower() == "enclosure":
-                u = ch.attrib.get("url")
-                if u and str(u).strip().lower().startswith(("http://", "https://")):
-                    enclosure_url = str(u).strip()
-                    break
-        if title and link:
-            items.append(
-                RssItem(
-                    title=title.strip(),
-                    link=link.strip(),
-                    source=channel_title,
-                    published=pub,
-                    enclosure_url=enclosure_url,
-                )
-            )
-
+        row = _item_to_rss_item(it, channel_title)
+        if row is not None:
+            items.append(row)
     return items, channel_title
 
 

@@ -32,19 +32,33 @@ def validate_data(data: dict[str, Any], schema: dict[str, Any]) -> ValidationRes
     return ValidationResult(ok=False, errors=formatted)
 
 
-def validate_json_file(
-    json_path: Path, schema_path: Path
-) -> tuple[dict[str, Any] | None, ValidationResult]:
+def _load_json_or_validation_error(
+    json_path: Path,
+) -> tuple[dict[str, Any] | None, ValidationResult | None]:
     try:
         data = json.loads(json_path.read_text(encoding="utf-8"))
     except Exception as e:  # noqa: BLE001
         msg = ERROR_SPECS[ErrorCode.VALIDATION_FAILED].message_template.format(detail=str(e))
         return None, ValidationResult(ok=False, errors=[msg])
+    return data, None
+
+
+def _schema_fail_result(result: ValidationResult) -> ValidationResult:
+    msg = ERROR_SPECS[ErrorCode.VALIDATION_FAILED].message_template.format(detail=result.errors[0])
+    return ValidationResult(ok=False, errors=[msg, *result.errors[1:]])
+
+
+def validate_json_file(
+    json_path: Path, schema_path: Path
+) -> tuple[dict[str, Any] | None, ValidationResult]:
+    data, load_err = _load_json_or_validation_error(json_path)
+    if load_err is not None:
+        return data, load_err
+    assert data is not None
 
     schema = load_schema(schema_path)
     result = validate_data(data, schema)
     if result.ok:
         return data, result
 
-    msg = ERROR_SPECS[ErrorCode.VALIDATION_FAILED].message_template.format(detail=result.errors[0])
-    return data, ValidationResult(ok=False, errors=[msg, *result.errors[1:]])
+    return data, _schema_fail_result(result)

@@ -91,36 +91,39 @@ class ComposeConfig:
     llm_timeout_s: float
 
 
-def load_compose_config() -> ComposeConfig:
+def _require_compose_llm_av_keys() -> tuple[str, str, str, str]:
+    keys = (
+        "BRIEFING_ALPHAVANTAGE_API_KEY",
+        "BRIEFING_LLM_BASE_URL",
+        "BRIEFING_LLM_API_KEY",
+        "BRIEFING_LLM_MODEL",
+    )
+    vals: list[str] = []
+    missing: list[str] = []
+    for k in keys:
+        v = _getenv(k)
+        if not v:
+            missing.append(k)
+        else:
+            vals.append(v)
+    if missing:
+        raise RuntimeError(f"compose 缺少环境变量：{', '.join(missing)}")
+    return vals[0], vals[1], vals[2], vals[3]
+
+
+def _compose_bullet_limits() -> tuple[int, int]:
+    intl_raw = _getenv("BRIEFING_INTERNATIONAL_NEWS_LIMIT") or "10"
+    dom_raw = _getenv("BRIEFING_DOMESTIC_MAX_BULLETS") or "10"
+    return max(1, int(intl_raw)), max(1, int(dom_raw))
+
+
+def _compose_domestic_feeds_tuple() -> tuple[tuple[str, str], ...]:
     from professional_briefing.constants import (
-        DEFAULT_AV_TOPICS,
         RSS_CCTV_02_01,
         RSS_CCTV_02_04,
         RSS_XINHUA_FORTUNE,
         RSS_XINHUA_POLITICS,
     )
-
-    av_key = _getenv("BRIEFING_ALPHAVANTAGE_API_KEY")
-    llm_url = _getenv("BRIEFING_LLM_BASE_URL")
-    llm_key = _getenv("BRIEFING_LLM_API_KEY")
-    llm_model = _getenv("BRIEFING_LLM_MODEL")
-
-    missing: list[str] = []
-    if not av_key:
-        missing.append("BRIEFING_ALPHAVANTAGE_API_KEY")
-    if not llm_url:
-        missing.append("BRIEFING_LLM_BASE_URL")
-    if not llm_key:
-        missing.append("BRIEFING_LLM_API_KEY")
-    if not llm_model:
-        missing.append("BRIEFING_LLM_MODEL")
-    if missing:
-        raise RuntimeError(f"compose 缺少环境变量：{', '.join(missing)}")
-
-    intl_raw = _getenv("BRIEFING_INTERNATIONAL_NEWS_LIMIT") or "10"
-    dom_raw = _getenv("BRIEFING_DOMESTIC_MAX_BULLETS") or "10"
-    international_limit = max(1, int(intl_raw))
-    domestic_max = max(1, int(dom_raw))
 
     feeds: list[tuple[str, str]] = [
         (RSS_XINHUA_FORTUNE, "新华网"),
@@ -129,13 +132,18 @@ def load_compose_config() -> ComposeConfig:
     if _truthy_env("BRIEFING_CCTV_RSS_ENABLED"):
         feeds.append((RSS_CCTV_02_01, "央视网"))
         feeds.append((RSS_CCTV_02_04, "央视网"))
+    return tuple(feeds)
 
+
+def load_compose_config() -> ComposeConfig:
+    from professional_briefing.constants import DEFAULT_AV_TOPICS
+
+    av_key, llm_url, llm_key, llm_model = _require_compose_llm_av_keys()
+    international_limit, domestic_max = _compose_bullet_limits()
+    feeds = _compose_domestic_feeds_tuple()
     topics = _getenv("BRIEFING_AV_TOPICS") or DEFAULT_AV_TOPICS
-
-    http_timeout_raw = _getenv("BRIEFING_HTTP_TIMEOUT_S") or "30"
-    llm_timeout_raw = _getenv("BRIEFING_LLM_TIMEOUT_S") or "60"
-    http_timeout_s = float(http_timeout_raw)
-    llm_timeout_s = float(llm_timeout_raw)
+    http_timeout_s = float(_getenv("BRIEFING_HTTP_TIMEOUT_S") or "30")
+    llm_timeout_s = float(_getenv("BRIEFING_LLM_TIMEOUT_S") or "60")
 
     return ComposeConfig(
         alphavantage_api_key=av_key,
@@ -144,7 +152,7 @@ def load_compose_config() -> ComposeConfig:
         llm_model=llm_model,
         international_limit=international_limit,
         domestic_max_bullets=domestic_max,
-        domestic_feeds=tuple(feeds),
+        domestic_feeds=feeds,
         av_topics=topics,
         http_timeout_s=http_timeout_s,
         llm_timeout_s=llm_timeout_s,
