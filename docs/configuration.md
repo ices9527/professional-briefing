@@ -25,7 +25,10 @@
 
 条数上限、央视开关、HTTP 超时等若需覆盖默认值，可在 **Variables** 中自行增设同名 `BRIEFING_*` 并在 workflow 的 `env:` 中引用（当前 workflow 未强制列出，与本地不设变量时行为一致）。
 
-**仅调试 daily-gate（勿用于生产定时）**：在 **Variables** 中设 `BRIEFING_DAILY_GATE_STRICT`=`false`，则 **周末与香港假也会 `RUN`**。workflow 已传入该变量；本地 `.env` 同名即可。
+**仅调试 daily-gate（勿用于生产定时）**：设 `BRIEFING_DAILY_GATE_STRICT`=`false`（小写），则 **周末与香港假也会 `RUN`**。
+
+- **推荐**：放在 **Actions → Variables**（与 `vars.*` 一致）。若日志里出现 `BRIEFING_DAILY_GATE_STRICT:` 后为空，多半是只建了 **Secrets** 而 workflow 曾只读 `vars`；当前 `briefing-daily.yml` 已支持 **`vars` 为空时回退 `secrets`**，但仍建议非敏感开关用 **Variables**。
+- 本地：`.env` 中同名即可。
 
 ## 约束
 

@@ -30,7 +30,8 @@ jobs:
       - name: Business day gate (Shanghai + HK holidays)
         id: gate
         env:
-          BRIEFING_DAILY_GATE_STRICT: ${{ vars.BRIEFING_DAILY_GATE_STRICT }}
+          # Variables 优先；若误配在 Secrets 里则回退（值应为 false/0 等，见 hk_calendar）
+          BRIEFING_DAILY_GATE_STRICT: ${{ vars.BRIEFING_DAILY_GATE_STRICT || secrets.BRIEFING_DAILY_GATE_STRICT }}
         run: uv run python -m professional_briefing.cli daily-gate
 
       - name: Compose brief
