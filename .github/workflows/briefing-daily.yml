@@ -8,6 +8,12 @@ on:
     # 23:00 UTC ≈ 次日 07:00 Asia/Shanghai（全年无 DST）
     - cron: "0 23 * * *"
   workflow_dispatch:
+    inputs:
+      skip_calendar_gate:
+        description: >-
+          勾选后忽略「周末 + 香港公众假期」门控，仍执行 compose/send（仅手动试跑；定时任务勿依赖此项）
+        type: boolean
+        default: false
 
 jobs:
   briefing:
@@ -30,7 +36,8 @@ jobs:
       - name: Business day gate (Shanghai + HK holidays)
         id: gate
         env:
-          BRIEFING_DAILY_GATE_STRICT: ${{ vars.BRIEFING_DAILY_GATE_STRICT }}
+          # 手动触发且勾选 skip_calendar_gate 时等价于 BRIEFING_DAILY_GATE_STRICT=false；否则用仓库 Variables
+          BRIEFING_DAILY_GATE_STRICT: ${{ github.event_name == 'workflow_dispatch' && inputs.skip_calendar_gate == true && 'false' || vars.BRIEFING_DAILY_GATE_STRICT }}
         run: uv run python -m professional_briefing.cli daily-gate
 
       - name: Compose brief
