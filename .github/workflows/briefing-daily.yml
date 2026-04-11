@@ -1,0 +1,63 @@
+# 工作日 07:00（Asia/Shanghai）左右运行：cron 使用 UTC，见下方注释。
+# 跳过：周六、周日 + 香港公众假期（hk_public_holidays.json），除非 Variables 关闭严格模式。
+# BRIEFING_DAILY_GATE_STRICT=false：周末与节假日也 RUN（仅调试；勿用于生产 cron）。
+name: briefing-daily
+
+on:
+  schedule:
+    # 23:00 UTC ≈ 次日 07:00 Asia/Shanghai（全年无 DST）
+    - cron: "0 23 * * *"
+  workflow_dispatch:
+
+jobs:
+  briefing:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v8.0.0
+
+      - name: Sync dependencies
+        run: uv sync --frozen
+
+      - name: Business day gate (Shanghai + HK holidays)
+        id: gate
+        env:
+          BRIEFING_DAILY_GATE_STRICT: ${{ vars.BRIEFING_DAILY_GATE_STRICT }}
+        run: uv run python -m professional_briefing.cli daily-gate
+
+      - name: Compose brief
+        if: steps.gate.outputs.should_run == 'true'
+        env:
+          BRIEFING_ALPHAVANTAGE_API_KEY: ${{ secrets.BRIEFING_ALPHAVANTAGE_API_KEY }}
+          BRIEFING_LLM_BASE_URL: ${{ secrets.BRIEFING_LLM_BASE_URL }}
+          BRIEFING_LLM_API_KEY: ${{ secrets.BRIEFING_LLM_API_KEY }}
+          BRIEFING_LLM_MODEL: ${{ secrets.BRIEFING_LLM_MODEL }}
+        run: |
+          uv run python -m professional_briefing.cli compose \
+            --out demos/briefing.daily.v0.json
+
+      - name: Render HTML
+        if: steps.gate.outputs.should_run == 'true'
+        run: |
+          uv run python -m professional_briefing.cli render \
+            --input demos/briefing.daily.v0.json \
+            --out demos/briefing.daily.v0.html
+
+      - name: Send Feishu
+        if: steps.gate.outputs.should_run == 'true'
+        env:
+          BRIEFING_FEISHU_APP_ID: ${{ secrets.BRIEFING_FEISHU_APP_ID }}
+          BRIEFING_FEISHU_APP_SECRET: ${{ secrets.BRIEFING_FEISHU_APP_SECRET }}
+          BRIEFING_FEISHU_CHAT_IDS: ${{ secrets.BRIEFING_FEISHU_CHAT_IDS }}
+          BRIEFING_FALLBACK_IMAGE_URL: ${{ secrets.BRIEFING_FALLBACK_IMAGE_URL }}
+        run: |
+          uv run python -m professional_briefing.cli send \
+            --input demos/briefing.daily.v0.json

@@ -11,6 +11,11 @@ class ErrorCode(StrEnum):
     FEISHU_SEND_FAILED = "FEISHU_SEND_FAILED"
     FEISHU_PARTIAL_FAILURE = "FEISHU_PARTIAL_FAILURE"
     PIPELINE_ABORTED = "PIPELINE_ABORTED"
+    RSS_FEED = "RSS_FEED"
+    ALPHAVANTAGE = "ALPHAVANTAGE"
+    LLM_TRANSLATE_SKIPPED = "LLM_TRANSLATE_SKIPPED"
+    FEISHU_IMAGE_SKIPPED = "FEISHU_IMAGE_SKIPPED"
+    FEISHU_RICH_FALLBACK = "FEISHU_RICH_FALLBACK"
 
 
 Severity = StrEnum(
@@ -73,5 +78,45 @@ ERROR_SPECS: Final[dict[ErrorCode, ErrorSpec]] = {
         severity=Severity.WARN,
         action_hint="查看日志定位中止原因。",
         blame=Blame.UNKNOWN,
+    ),
+    ErrorCode.RSS_FEED: ErrorSpec(
+        code=ErrorCode.RSS_FEED,
+        message_template="RSS：{detail}",
+        retryable=True,
+        severity=Severity.WARN,
+        action_hint="检查 feed URL、网络与编码；单源失败不应阻断其它源。",
+        blame=Blame.EXTERNAL,
+    ),
+    ErrorCode.ALPHAVANTAGE: ErrorSpec(
+        code=ErrorCode.ALPHAVANTAGE,
+        message_template="Alpha Vantage：{detail}",
+        retryable=True,
+        severity=Severity.WARN,
+        action_hint="检查 API Key、限额与 topics；429/403 可稍后重试。",
+        blame=Blame.EXTERNAL,
+    ),
+    ErrorCode.LLM_TRANSLATE_SKIPPED: ErrorSpec(
+        code=ErrorCode.LLM_TRANSLATE_SKIPPED,
+        message_template="LLM 翻译跳过：{detail}",
+        retryable=False,
+        severity=Severity.INFO,
+        action_hint="该条国际要点已删除；检查 LLM 配置与单条输入。",
+        blame=Blame.EXTERNAL,
+    ),
+    ErrorCode.FEISHU_IMAGE_SKIPPED: ErrorSpec(
+        code=ErrorCode.FEISHU_IMAGE_SKIPPED,
+        message_template="飞书配图跳过：{detail}",
+        retryable=True,
+        severity=Severity.WARN,
+        action_hint="确认 URL 为 HTTPS、体积与格式；应用需 im:resource 等权限。",
+        blame=Blame.EXTERNAL,
+    ),
+    ErrorCode.FEISHU_RICH_FALLBACK: ErrorSpec(
+        code=ErrorCode.FEISHU_RICH_FALLBACK,
+        message_template="飞书富文本降级：{detail}",
+        retryable=True,
+        severity=Severity.WARN,
+        action_hint="已尝试改发纯文本；检查机器人发消息权限与 post 内容大小。",
+        blame=Blame.EXTERNAL,
     ),
 }

@@ -48,33 +48,19 @@ def _raise_for_feishu(resp: httpx.Response) -> None:
     raise RuntimeError(f"feishu_http_{resp.status_code}: {json.dumps(payload, ensure_ascii=False)}")
 
 
-def get_tenant_token(client: httpx.Client, app_id: str, app_secret: str) -> FeishuToken:
-    url = "https://open.feishu.cn/open-apis/auth/v3/tenant_access_token/internal"
-    resp = client.post(url, json={"app_id": app_id, "app_secret": app_secret}, timeout=30)
-    _raise_for_feishu(resp)
-    payload = resp.json()
-    if payload.get("code") != 0:
-        raise RuntimeError(f"feishu_auth_failed: {payload}")
-    return FeishuToken(
-        tenant_access_token=str(payload["tenant_access_token"]),
-        expire=int(payload.get("expire", 0)),
-    )
-
-
-def send_text_to_chat(
+def send_chat_message(
     client: httpx.Client,
     tenant_access_token: str,
     chat_id: str,
-    text: str,
+    msg_type: str,
+    content: dict[str, Any],
 ) -> FeishuSendResult:
     url = "https://open.feishu.cn/open-apis/im/v1/messages"
     headers = {"Authorization": f"Bearer {tenant_access_token}"}
-    # content 必须是「表示 JSON 的字符串」，见
-    # https://open.feishu.cn/document/server-docs/im-v1/message/create
     body = {
         "receive_id": chat_id,
-        "msg_type": "text",
-        "content": json.dumps({"text": text}, ensure_ascii=False),
+        "msg_type": msg_type,
+        "content": json.dumps(content, ensure_ascii=False),
     }
     resp = client.post(
         url,
@@ -117,3 +103,60 @@ def send_text_to_chat(
         error_code=None,
         error_summary=None,
     )
+
+
+def upload_image_for_message(
+    client: httpx.Client,
+    tenant_access_token: str,
+    image_bytes: bytes,
+    filename: str,
+) -> tuple[str | None, str | None]:
+    url = "https://open.feishu.cn/open-apis/im/v1/images"
+    headers = {"Authorization": f"Bearer {tenant_access_token}"}
+    files = {"image": (filename, image_bytes, "application/octet-stream")}
+    data = {"image_type": "message"}
+    try:
+        resp = client.post(url, headers=headers, files=files, data=data, timeout=60)
+    except Exception as e:  # noqa: BLE001
+        return None, f"上传请求失败: {e}"
+
+    if resp.status_code >= 400:
+        return None, _http_error_detail(resp)
+
+    try:
+        payload: dict[str, Any] = resp.json()
+    except Exception:
+        return None, "上传响应非 JSON"
+
+    if payload.get("code") != 0:
+        return None, str(payload.get("msg") or payload.get("code") or "上传失败")
+
+    img_data = payload.get("data") or {}
+    key = img_data.get("image_key")
+    if not isinstance(key, str) or not key:
+        return None, "响应缺少 image_key"
+    return key, None
+
+
+def get_tenant_token(client: httpx.Client, app_id: str, app_secret: str) -> FeishuToken:
+    url = "https://open.feishu.cn/open-apis/auth/v3/tenant_access_token/internal"
+    resp = client.post(url, json={"app_id": app_id, "app_secret": app_secret}, timeout=30)
+    _raise_for_feishu(resp)
+    payload = resp.json()
+    if payload.get("code") != 0:
+        raise RuntimeError(f"feishu_auth_failed: {payload}")
+    return FeishuToken(
+        tenant_access_token=str(payload["tenant_access_token"]),
+        expire=int(payload.get("expire", 0)),
+    )
+
+
+def send_text_to_chat(
+    client: httpx.Client,
+    tenant_access_token: str,
+    chat_id: str,
+    text: str,
+) -> FeishuSendResult:
+    # content 必须是「表示 JSON 的字符串」，见
+    # https://open.feishu.cn/document/server-docs/im-v1/message/create
+    return send_chat_message(client, tenant_access_token, chat_id, "text", {"text": text})

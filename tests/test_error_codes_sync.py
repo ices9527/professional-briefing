@@ -5,15 +5,8 @@ from pathlib import Path
 from professional_briefing.errors import ERROR_SPECS, ErrorCode
 
 
-def test_error_specs_cover_required_codes() -> None:
-    required = {
-        ErrorCode.VALIDATION_FAILED,
-        ErrorCode.RENDER_FAILED,
-        ErrorCode.FEISHU_SEND_FAILED,
-        ErrorCode.FEISHU_PARTIAL_FAILURE,
-        ErrorCode.PIPELINE_ABORTED,
-    }
-    assert required.issubset(set(ERROR_SPECS.keys()))
+def test_error_specs_cover_all_enum_values() -> None:
+    assert set(ErrorCode) == set(ERROR_SPECS.keys())
 
 
 def test_error_codes_doc_and_code_stay_in_sync() -> None:

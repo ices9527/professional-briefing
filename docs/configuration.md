@@ -7,6 +7,30 @@
 - **版本库内**：非敏感默认值、可公开的配置文件（例如未来的 `config/*.yaml`；从 EPIC-1 起按需引入）
 - **环境变量 / Secrets**：密钥、Webhook、API Key 等敏感值，使用 `BRIEFING_*` 命名空间
 
+## GitHub Actions（`briefing-daily`）
+
+在仓库 **Settings → Secrets and variables → Actions** 中配置 **Secrets**（名称与 `.env.example` 一致，无 `BRIEFING_` 前缀省略）：
+
+| Secret | 用途 |
+|--------|------|
+| `BRIEFING_ALPHAVANTAGE_API_KEY` | Alpha Vantage `NEWS_SENTIMENT` |
+| `BRIEFING_LLM_BASE_URL` | OpenAI 兼容 Chat Completions 根 URL（如 `https://api.openai.com/v1`） |
+| `BRIEFING_LLM_API_KEY` | LLM 密钥 |
+| `BRIEFING_LLM_MODEL` | 模型名 |
+| `BRIEFING_FEISHU_APP_ID` | 飞书应用 App ID |
+| `BRIEFING_FEISHU_APP_SECRET` | 飞书应用 Secret |
+| `BRIEFING_FEISHU_CHAT_IDS` | 逗号分隔群 `chat_id` |
+
+可选（与本地 `.env` 相同语义）：
+
+| Secret | 用途 |
+|--------|------|
+| `BRIEFING_FALLBACK_IMAGE_URL` | HTTPS 配图兜底（当 compose sidecar 无 RSS enclosure 时） |
+
+条数上限、央视开关、HTTP 超时等若需覆盖默认值，可在 **Variables** 中自行增设同名 `BRIEFING_*` 并在 workflow 的 `env:` 中引用（当前 workflow 未强制列出，与本地不设变量时行为一致）。
+
+**仅调试 daily-gate（勿用于生产定时）**：在 **Variables** 中设 `BRIEFING_DAILY_GATE_STRICT`=`false`，则 **周末与香港假也会 `RUN`**。workflow 已传入该变量；本地 `.env` 同名即可。
+
 ## 约束
 
 - 禁止提交真实密钥到仓库
