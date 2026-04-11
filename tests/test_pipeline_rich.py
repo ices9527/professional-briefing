@@ -25,9 +25,7 @@ def test_rich_fanout_sends_post_payload() -> None:
     def handler(request: httpx.Request) -> httpx.Response:
         u = str(request.url)
         if "auth/v3/tenant_access_token/internal" in u:
-            return httpx.Response(
-                200, json={"code": 0, "tenant_access_token": "tok", "expire": 1}
-            )
+            return httpx.Response(200, json={"code": 0, "tenant_access_token": "tok", "expire": 1})
         if "im/v1/messages" in u:
             bodies.append(json.loads(request.content.decode()))
             return httpx.Response(200, json={"code": 0, "data": {"message_id": "m1"}})
@@ -55,9 +53,7 @@ def test_rich_fanout_falls_back_to_text_when_post_rejected() -> None:
     def handler(request: httpx.Request) -> httpx.Response:
         u = str(request.url)
         if "auth/v3/tenant_access_token/internal" in u:
-            return httpx.Response(
-                200, json={"code": 0, "tenant_access_token": "tok", "expire": 1}
-            )
+            return httpx.Response(200, json={"code": 0, "tenant_access_token": "tok", "expire": 1})
         if "im/v1/messages" in u:
             body = json.loads(request.content.decode())
             if body.get("msg_type") == "post":

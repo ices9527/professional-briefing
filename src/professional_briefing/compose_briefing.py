@@ -73,7 +73,9 @@ def build_briefing_document_dict(
         link = row.get("url")
         if not isinstance(title_en, str) or not title_en.strip():
             continue
-        if not isinstance(link, str) or not link.strip().lower().startswith(("http://", "https://")):
+        if not isinstance(link, str) or not link.strip().lower().startswith(
+            ("http://", "https://")
+        ):
             continue
         zh = translate_headline_zh(
             client,
