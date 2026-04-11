@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>宏观简报 Demo · 个人投资者版</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Serif:ital,wght@0,600;1,600&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #f0f2f5;
+      --paper: #ffffff;
+      --ink: #12151c;
+      --muted: #5c6578;
+      --line: #e2e6ed;
+      --accent: #0f4c81;
+      --accent-soft: rgba(15, 76, 129, 0.08);
+      --risk: #9a3412;
+      --risk-bg: #fff7ed;
+      --tag-fact: #14532d;
+      --tag-fact-bg: #ecfdf3;
+      --tag-view: #1e3a5f;
+      --tag-view-bg: #e8f0fa;
+      --tag-fcst: #6b21a8;
+      --tag-fcst-bg: #f5f0ff;
+      --radius: 12px;
+      --shadow: 0 2px 12px rgba(18, 21, 28, 0.06);
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 20px 14px 56px;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: "IBM Plex Sans", system-ui, sans-serif;
+      font-size: 15px;
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .demo-banner {
+      max-width: 42rem;
+      margin: 0 auto 16px;
+      padding: 10px 14px;
+      background: #fefce8;
+      border: 1px solid #fde047;
+      border-radius: var(--radius);
+      font-size: 13px;
+      color: #713f12;
+    }
+
+    .wrap {
+      max-width: 42rem;
+      margin: 0 auto;
+      background: var(--paper);
+      border-radius: 16px;
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+
+    .masthead {
+      padding: 28px 22px 24px;
+      background: linear-gradient(160deg, #0c1e33 0%, #153a5c 55%, #1a4d6e 100%);
+      color: #f8fafc;
+    }
+    .masthead .kicker {
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      opacity: 0.75;
+      margin-bottom: 8px;
+    }
+    .masthead h1 {
+      font-family: "IBM Plex Serif", Georgia, serif;
+      font-size: clamp(1.35rem, 4vw, 1.65rem);
+      font-weight: 600;
+      margin: 0 0 6px;
+      line-height: 1.25;
+    }
+    .masthead .meta {
+      font-size: 13px;
+      opacity: 0.82;
+      margin: 0;
+    }
+
+    main { padding: 0 0 8px; }
+
+    section {
+      padding: 22px 22px 20px;
+      border-bottom: 1px solid var(--line);
+    }
+    section:last-of-type { border-bottom: none; }
+
+    h2 {
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin: 0 0 14px;
+    }
+
+    .lead-box {
+      background: var(--accent-soft);
+      border: 1px solid rgba(15, 76, 129, 0.15);
+      border-radius: var(--radius);
+      padding: 16px 18px;
+    }
+    .lead-box p.intro {
+      margin: 0 0 12px;
+      font-size: 14px;
+      color: var(--accent);
+      font-weight: 600;
+    }
+    .lead-box ul {
+      margin: 0;
+      padding-left: 1.15rem;
+    }
+    .lead-box li {
+      margin-bottom: 10px;
+    }
+    .lead-box li:last-child { margin-bottom: 0; }
+    .lead-box .why {
+      display: block;
+      font-size: 13px;
+      color: var(--muted);
+      font-weight: 400;
+      margin-top: 4px;
+    }
+
+    .pill-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+    .pill {
+      font-size: 12px;
+      font-weight: 600;
+      padding: 6px 10px;
+      border-radius: 999px;
+      background: #f1f4f9;
+      color: var(--muted);
+    }
+    .pill strong { color: var(--ink); font-weight: 600; }
+
+    .block-text p {
+      margin: 0 0 12px;
+      font-size: 14px;
+      color: #2a3142;
+    }
+    .block-text p:last-child { margin-bottom: 0; }
+
+    .source-line {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 10px;
+    }
+
+    .news-card {
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 14px 16px;
+      margin-bottom: 12px;
+      background: #fafbfc;
+    }
+    .news-card:last-child { margin-bottom: 0; }
+    .news-card h3 {
+      font-size: 15px;
+      font-weight: 600;
+      margin: 0 0 8px;
+      line-height: 1.4;
+    }
+    .news-card p {
+      margin: 0;
+      font-size: 14px;
+      color: #343b4a;
+    }
+
+    .tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+    .tag {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 4px;
+      letter-spacing: 0.02em;
+    }
+    .tag--fact { background: var(--tag-fact-bg); color: var(--tag-fact); }
+    .tag--view { background: var(--tag-view-bg); color: var(--tag-view); }
+    .tag--fcst { background: var(--tag-fcst-bg); color: var(--tag-fcst); }
+
+    .checklist {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+    }
+    .checklist li {
+      display: flex;
+      gap: 12px;
+      align-items: flex-start;
+      padding: 12px 0;
+      border-bottom: 1px solid var(--line);
+      font-size: 14px;
+    }
+    .checklist li:last-child { border-bottom: none; }
+    .checklist .when {
+      flex: 0 0 auto;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--risk);
+      min-width: 4.5rem;
+    }
+    .checklist .what { flex: 1; }
+
+    details.disclose {
+      margin-top: 14px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      overflow: hidden;
+      background: #fff;
+    }
+    details.disclose summary {
+      cursor: pointer;
+      padding: 12px 14px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--accent);
+      list-style: none;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      user-select: none;
+    }
+    details.disclose summary::-webkit-details-marker { display: none; }
+    details.disclose summary::after {
+      content: "＋";
+      font-size: 14px;
+      opacity: 0.5;
+    }
+    details.disclose[open] summary::after { content: "－"; }
+    details.disclose .inner {
+      padding: 0 14px 14px;
+      font-size: 13px;
+      color: var(--muted);
+      border-top: 1px solid var(--line);
+      padding-top: 12px;
+    }
+
+    .risk-strip {
+      margin: 0 22px 22px;
+      padding: 14px 16px;
+      background: var(--risk-bg);
+      border: 1px solid #fed7aa;
+      border-radius: var(--radius);
+      font-size: 12px;
+      color: var(--risk);
+      line-height: 1.5;
+    }
+
+    footer.note {
+      padding: 0 22px 24px;
+      font-size: 11px;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+  </style>
+</head>
+<body>
+  <div class="demo-banner">
+    此为<strong>版式与信息架构 Demo</strong>，数据与来源为虚构示例，不代表真实市场情况。可对照此前讨论的「个人投资者 + 宏观财经」呈现方式。
+  </div>
+
+  <div class="wrap">
+    <header class="masthead">
+      <div class="kicker">Macro briefing</div>
+      <h1>宏观与财经简报</h1>
+      <p class="meta">2026 年 4 月 8 日 · 北京时间 07:30 生成 · Demo</p>
+    </header>
+
+    <main>
+      <section aria-labelledby="sec-impact">
+        <h2 id="sec-impact">本期对你可能的影响</h2>
+        <div class="lead-box">
+          <p class="intro">用几句话对齐「和你仓位/心态最相关」的主线，再往下看细节。</p>
+          <ul>
+            <li>
+              <strong>利率预期略偏紧</strong>
+              <span class="why">若你持有长久期债券或高估值成长股，对「降息推迟」会更敏感；现金与短债相对中性。</span>
+            </li>
+            <li>
+              <strong>通胀数据仍是焦点</strong>
+              <span class="why">下次 CPI 公布前后，市场常出现波动；定投者可忽略单日噪音，短线需留意日程。</span>
+            </li>
+            <li>
+              <strong>地缘新闻扰动风险偏好</strong>
+              <span class="why">风险资产或承压，避险资产阶段性受青睐；单一新闻不构成买卖理由。</span>
+            </li>
+          </ul>
+        </div>
+      </section>
+
+      <section aria-labelledby="sec-market">
+        <h2 id="sec-market">市场与情绪</h2>
+        <div class="pill-row" aria-hidden="true">
+          <span class="pill">股指 <strong>震荡</strong></span>
+          <span class="pill">波动率 <strong>偏高</strong></span>
+          <span class="pill">风险偏好 <strong>偏弱</strong></span>
+        </div>
+        <div class="block-text">
+          <p>隔夜海外市场风险意愿降温，主要股指小幅回调；汇率与大宗商品波动有限，整体呈「等数据、等政策信号」状态。</p>
+          <p class="source-line">整理自公开行情摘要 · Demo</p>
+        </div>
+      </section>
+
+      <section aria-labelledby="sec-policy">
+        <h2 id="sec-policy">政策与利率（人话版）</h2>
+        <div class="block-text">
+          <p><strong>央行沟通偏谨慎</strong>：官员讲话强调「视数据而定」，市场解读为短期内大幅宽松概率下降。</p>
+          <p><strong>对你可能意味着什么</strong>：存款利率下行节奏或放缓；房贷等与政策利率挂钩的成本变化需以本地银行政策为准。</p>
+          <p class="source-line">事实层为报道摘要；解读见下方标签 · Demo</p>
+        </div>
+        <details class="disclose">
+          <summary>展开：背景里的几个词</summary>
+          <div class="inner">
+            <strong>实际利率</strong>：名义利率减去通胀预期，影响资产估值贴现。<br /><br />
+            <strong>久期</strong>：债券或组合对利率变动的敏感度，久期越长，利率波动时净值波动往往越大。
+          </div>
+        </details>
+      </section>
+
+      <section aria-labelledby="sec-news">
+        <h2 id="sec-news">要闻摘要</h2>
+        <p style="margin: -6px 0 14px; font-size: 13px; color: var(--muted);">同一条线索下区分事实、市场解读与预测，减少把评论当新闻。</p>
+
+        <article class="news-card">
+          <div class="tags">
+            <span class="tag tag--fact">事实</span>
+          </div>
+          <h3>统计部门公布上月核心通胀同比 2.3%</h3>
+          <p>略高于市场一致预期 2.1%；环比 0.2%。<span class="source-line" style="display: inline; margin: 0;">国家统计局 · 昨日 09:30</span></p>
+        </article>
+
+        <article class="news-card">
+          <div class="tags">
+            <span class="tag tag--fact">事实</span>
+            <span class="tag tag--view">解读</span>
+          </div>
+          <h3>央行例会维持基准利率不变</h3>
+          <p>政策利率连续第三次按兵不动。多家机构评论称，措辞删除「加大逆周期调节」暗示短期观望。<span class="source-line" style="display: block; margin-top: 8px;">央行公报 + 财经媒体综述 · 前日</span></p>
+        </article>
+
+        <article class="news-card">
+          <div class="tags">
+            <span class="tag tag--fcst">预测</span>
+          </div>
+          <h3>投行模型：下季末政策利率区间预测上调</h3>
+          <p>某投行宏观团队基于最新通胀路径上调终点利率假设——此为第三方模型情景，非既定政策。<span class="source-line" style="display: block; margin-top: 8px;">卖方研报摘要 · Demo</span></p>
+        </article>
+      </section>
+
+      <section aria-labelledby="sec-watch">
+        <h2 id="sec-watch">本周盯住（个人检查清单）</h2>
+        <ul class="checklist">
+          <li>
+            <span class="when">周四</span>
+            <span class="what">初请失业金人数 — 观察劳动力市场是否弱化（影响降息叙事）。</span>
+          </li>
+          <li>
+            <span class="when">周五</span>
+            <span class="what">央行官员公开讲话 — 留意是否出现「更鹰/更鸽」的新表述。</span>
+          </li>
+          <li>
+            <span class="when">待定</span>
+            <span class="what">地缘相关头条 — 若波动加大，先核对来源与时间，再决定是否需要调整仓位。</span>
+          </li>
+        </ul>
+      </section>
+    </main>
+
+    <div class="risk-strip" role="note">
+      <strong>风险提示：</strong>本页为信息组织 Demo，非投资建议。单一新闻或数据不足以支撑交易决策；请结合你的投资期限、现金流与风险承受能力，必要时咨询持牌顾问。
+    </div>
+
+    <footer class="note">
+      文件路径：<code>demo/investor-briefing-demo.html</code> · 可在浏览器中直接打开查看移动端效果。
+    </footer>
+  </div>
+</body>
+</html>

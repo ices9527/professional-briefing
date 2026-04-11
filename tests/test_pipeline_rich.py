@@ -18,7 +18,6 @@ def test_rich_fanout_sends_post_payload() -> None:
         app_secret="s",
         chat_ids=["oc_one"],
         rate_limit_ms=0,
-        fallback_image_url=None,
     )
     bodies: list[dict[str, object]] = []
 
@@ -47,7 +46,6 @@ def test_rich_fanout_falls_back_to_text_when_post_rejected() -> None:
         app_secret="s",
         chat_ids=["oc_one"],
         rate_limit_ms=0,
-        fallback_image_url=None,
     )
 
     def handler(request: httpx.Request) -> httpx.Response:

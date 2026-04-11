@@ -39,7 +39,6 @@ class FeishuConfig:
     app_secret: str
     chat_ids: list[str]
     rate_limit_ms: int
-    fallback_image_url: str | None
 
 
 def load_feishu_config() -> FeishuConfig:
@@ -70,14 +69,11 @@ def load_feishu_config() -> FeishuConfig:
         if rate_ms < 0:
             raise RuntimeError("BRIEFING_FEISHU_RATE_LIMIT_MS must be >= 0")
 
-    fallback = _getenv("BRIEFING_FALLBACK_IMAGE_URL")
-
     return FeishuConfig(
         app_id=app_id,
         app_secret=app_secret,
         chat_ids=chat_ids,
         rate_limit_ms=rate_ms,
-        fallback_image_url=fallback,
     )
 
 

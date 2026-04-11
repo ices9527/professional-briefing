@@ -28,7 +28,6 @@ def format_short_failure(code: ErrorCode, summary: str, date: str) -> str:
 def resolve_effective_image_url(
     cli_override: str | None,
     sidecar_url: str | None,
-    cfg_fallback: str | None,
 ) -> str | None:
     if cli_override is not None:
         url = cli_override.strip()
@@ -37,8 +36,7 @@ def resolve_effective_image_url(
         u = sidecar_url.strip()
         if u:
             return u
-    fb = (cfg_fallback or "").strip()
-    return fb or None
+    return None
 
 
 def send_feishu_rich_fanout(
@@ -58,7 +56,6 @@ def send_feishu_rich_fanout(
     image_url = resolve_effective_image_url(
         image_url_override,
         sidecar_image_url,
-        cfg.fallback_image_url,
     )
 
     def run(client: httpx.Client) -> None:

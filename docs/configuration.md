@@ -21,11 +21,7 @@
 | `BRIEFING_FEISHU_APP_SECRET` | 飞书应用 Secret |
 | `BRIEFING_FEISHU_CHAT_IDS` | 逗号分隔群 `chat_id` |
 
-可选（与本地 `.env` 相同语义）：
-
-| Secret | 用途 |
-|--------|------|
-| `BRIEFING_FALLBACK_IMAGE_URL` | HTTPS 配图兜底（当 compose sidecar 无 RSS enclosure 时） |
+配图 **无** 单独 Secrets：由 compose 写入的 **`*.sidecar.json`**（RSS HTTPS `enclosure`）或 workflow 中 **`send --image-url`**（若你自行在 `briefing-daily.yml` 增加该参数）提供。详见 [`epic-2.md`](epic-2.md) §5 Q2。
 
 条数上限、央视开关、HTTP 超时等若需覆盖默认值，可在 **Variables** 中自行增设同名 `BRIEFING_*` 并在 workflow 的 `env:` 中引用（当前 workflow 未强制列出，与本地不设变量时行为一致）。
 

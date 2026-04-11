@@ -10,7 +10,7 @@ try:
     from dotenv import load_dotenv as _load_dotenv
 except ImportError:  # pragma: no cover - venv 未同步依赖时仍可运行（需自行 export 变量）
 
-    def _load_dotenv(_path: Path, **_kw: object) -> None:
+    def _load_dotenv(_path: Path) -> None:
         return None
 
 
@@ -194,7 +194,7 @@ def build_parser() -> argparse.ArgumentParser:
     ps.add_argument(
         "--image-url",
         default=None,
-        help="HTTPS 配图，优先于同 stem 的 *.sidecar.json 与 BRIEFING_FALLBACK_IMAGE_URL",
+        help="HTTPS 配图，优先于同 stem 的 *.sidecar.json（RSS enclosure 写入 sidecar）",
     )
     ps.set_defaults(fn=cmd_send)
 
@@ -203,7 +203,11 @@ def build_parser() -> argparse.ArgumentParser:
     pe.add_argument("--input", default=str(default_example))
     pe.add_argument("--out-html", default=str(default_demo))
     pe.add_argument("--text-only", action="store_true", help="发送阶段仅用纯文本")
-    pe.add_argument("--image-url", default=None, help="发送阶段配图 URL（HTTPS），覆盖环境变量")
+    pe.add_argument(
+        "--image-url",
+        default=None,
+        help="发送阶段配图 URL（HTTPS），优先于 *.sidecar.json",
+    )
     pe.set_defaults(fn=cmd_e2e)
 
     pc = sub.add_parser(
@@ -236,8 +240,7 @@ def build_parser() -> argparse.ArgumentParser:
 
 
 def main(argv: list[str] | None = None) -> int:
-    # override=True：避免 shell 里残留的 export盖住仓库根 .env（常见于改 URL 后仍走旧 endpoint）
-    _load_dotenv(_repo_root() / ".env", override=True)
+    _load_dotenv(_repo_root() / ".env")
     p = build_parser()
     args = p.parse_args(argv)
     return int(args.fn(args))

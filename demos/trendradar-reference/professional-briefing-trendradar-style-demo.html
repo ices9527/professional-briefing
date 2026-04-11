@@ -1,0 +1,451 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>宏观市场晨报 · TrendRadar 样式 Demo</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=ZCOOL+XiaoWei&display=swap" rel="stylesheet" />
+  <style>
+    /* 与 index.html 主报告：背景、卡片、页头渐变、页脚、水印层同源 */
+    * { box-sizing: border-box; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+      margin: 0;
+      padding: 16px;
+      background: #fafafa;
+      color: #333;
+      line-height: 1.5;
+    }
+
+    .hint {
+      max-width: 600px;
+      margin: 0 auto 16px;
+      padding: 12px 16px;
+      background: #fffbeb;
+      border: 1px solid #fcd34d;
+      border-radius: 10px;
+      font-size: 13px;
+      color: #92400e;
+      line-height: 1.45;
+    }
+
+    .container {
+      position: relative;
+      max-width: 600px;
+      margin: 0 auto;
+      background: white;
+      border-radius: 12px;
+      overflow: hidden;
+      box-shadow: 0 2px 16px rgba(0, 0, 0, 0.06);
+    }
+
+    .page-watermark-layer {
+      position: absolute;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      border-radius: inherit;
+      background-repeat: repeat;
+      background-image: url("data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22340%22%20height%3D%22220%22%3E%3Cdefs%3E%3Cpattern%20id%3D%22twm%22%20width%3D%22340%22%20height%3D%22220%22%20patternUnits%3D%22userSpaceOnUse%22%3E%3Cg%20transform%3D%22rotate%28-22%20170%20110%29%22%3E%3Ctext%20x%3D%22170%22%20y%3D%22110%22%20text-anchor%3D%22middle%22%20dominant-baseline%3D%22middle%22%20fill%3D%22rgba%2879%2C%2070%2C%20229%2C%200.07%29%22%20font-size%3D%2217%22%20font-family%3D%22system-ui%2Csans-serif%22%20font-weight%3D%22600%22%3ETrendRadar%20Demo%3C%2Ftext%3E%3C%2Fg%3E%3C%2Fpattern%3E%3C%2Fdefs%3E%3Crect%20width%3D%22100%25%22%20height%3D%22100%25%22%20fill%3D%22url%28%23twm%29%22%2F%3E%3C%2Fsvg%3E");
+    }
+
+    .header, .content, .footer {
+      position: relative;
+      z-index: 1;
+    }
+
+    .header {
+      background: linear-gradient(135deg, #4f46e5 0%, #7c3aed 100%);
+      color: white;
+      padding: 32px 24px;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .header-watermark {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      font-size: clamp(40px, 8vw, 80px);
+      font-weight: 900;
+      letter-spacing: 0.05em;
+      color: rgba(255, 255, 255, 0.15);
+      pointer-events: none;
+      z-index: 1;
+      white-space: nowrap;
+      user-select: none;
+    }
+
+    .header-title {
+      font-size: 22px;
+      font-weight: 700;
+      margin: 0 0 8px 0;
+      position: relative;
+      z-index: 2;
+    }
+
+    .header-sub {
+      margin: 0;
+      font-size: 13px;
+      opacity: 0.9;
+      position: relative;
+      z-index: 2;
+    }
+
+    .header-info {
+      position: relative;
+      z-index: 2;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      font-size: 14px;
+      opacity: 0.95;
+      margin-top: 20px;
+    }
+
+    .info-item { text-align: center; }
+    .info-label {
+      display: block;
+      font-size: 12px;
+      opacity: 0.8;
+      margin-bottom: 4px;
+    }
+    .info-value { font-weight: 600; font-size: 16px; }
+
+    .content { padding: 24px; }
+
+    .section-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin: 24px 0 14px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid #f0f0f0;
+    }
+    .section-head:first-child { margin-top: 0; }
+    .section-head .name {
+      font-size: 17px;
+      font-weight: 600;
+      color: #1a1a1a;
+    }
+
+    .snapshot {
+      border: 1px solid #e5e7eb;
+      border-radius: 8px;
+      padding: 12px 14px;
+      font-size: 13px;
+      background: rgba(255, 255, 255, 0.96);
+    }
+    .snapshot-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 8px 0;
+      border-bottom: 1px solid #f1f5f9;
+      gap: 12px;
+    }
+    .snapshot-row:last-child { border-bottom: none; }
+    .snapshot-row .label { color: #374151; }
+    .snapshot-row .nums {
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+      display: flex;
+      gap: 10px;
+      align-items: baseline;
+    }
+    .snapshot-row .px { color: #6b7280; font-weight: 500; }
+    .up { color: #16a34a; font-weight: 600; }
+    .down { color: #dc2626; font-weight: 600; }
+    .snap-foot {
+      font-size: 11px;
+      color: #6b7280;
+      margin: 10px 0 0;
+      line-height: 1.4;
+    }
+
+    .lead {
+      font-size: 15px;
+      line-height: 1.6;
+      color: #1a1a1a;
+    }
+    .lead p { margin: 0 0 12px; }
+    .lead p:last-child { margin-bottom: 0; }
+    .lead a {
+      color: #2563eb;
+      text-decoration: none;
+    }
+    .lead a:hover { text-decoration: underline; }
+    .lead a:visited { color: #7c3aed; }
+
+    ul.brief-bullets {
+      margin: 0;
+      padding-left: 1.2rem;
+      font-size: 14px;
+      color: #334155;
+    }
+    ul.brief-bullets li { margin-bottom: 10px; }
+    ul.brief-bullets li:last-child { margin-bottom: 0; }
+
+    .chart-card {
+      border: 1px solid #e5e7eb;
+      border-radius: 8px;
+      padding: 14px;
+      background: #f8fafc;
+    }
+    .chart-card .cap {
+      font-size: 12px;
+      color: #64748b;
+      margin: 10px 0 0;
+      line-height: 1.45;
+    }
+
+    .glance-grid {
+      display: grid;
+      gap: 12px;
+    }
+    @media (min-width: 480px) {
+      .glance-grid { grid-template-columns: 1fr 1fr; }
+    }
+    .glance-item {
+      padding: 12px;
+      background: #fafafa;
+      border-radius: 8px;
+      border: 1px solid #f0f0f0;
+    }
+    .glance-item .gl-label {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: #6b7280;
+      margin-bottom: 6px;
+    }
+    .glance-item p {
+      margin: 0;
+      font-size: 14px;
+      color: #374151;
+      line-height: 1.5;
+    }
+    .glance-wide {
+      grid-column: 1 / -1;
+    }
+
+    .cal-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      font-size: 14px;
+    }
+    .cal-list li {
+      display: grid;
+      grid-template-columns: 5rem 1fr;
+      gap: 12px;
+      padding: 10px 0;
+      border-bottom: 1px solid #f0f0f0;
+    }
+    .cal-list li:last-child { border-bottom: none; }
+    .cal-list .t {
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      color: #6b7280;
+      font-size: 13px;
+    }
+
+    .audio-pill {
+      margin-top: 16px;
+      position: relative;
+      z-index: 2;
+    }
+    .audio-pill button {
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 500;
+      padding: 8px 16px;
+      border-radius: 6px;
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      background: rgba(255, 255, 255, 0.15);
+      color: #fff;
+      cursor: default;
+      backdrop-filter: blur(8px);
+    }
+
+    .footer {
+      margin-top: 0;
+      padding: 20px 24px;
+      background: #f8f9fa;
+      border-top: 1px solid #e5e7eb;
+      text-align: center;
+    }
+    .footer-content {
+      font-size: 13px;
+      color: #6b7280;
+      line-height: 1.6;
+    }
+    .project-name {
+      font-weight: 600;
+      color: #374151;
+    }
+
+    @media (max-width: 480px) {
+      body { padding: 12px; }
+      .header { padding: 24px 20px; }
+      .content { padding: 20px; }
+      .header-info { grid-template-columns: 1fr; gap: 12px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="hint">
+    本页为<strong>专业版晨报</strong>内容结构 + <strong>TrendRadar 主报告样式</strong>（紫渐变页头、600px 卡片、平铺水印、页脚区）。行情与新闻均为<strong>虚构 Demo</strong>。
+  </div>
+
+  <div class="container">
+    <div class="page-watermark-layer" aria-hidden="true"></div>
+
+    <div class="header">
+      <div class="header-watermark">晨报</div>
+      <div class="header-title" style="font-family: 'ZCOOL XiaoWei', 'Noto Sans SC', serif; font-weight: 400; letter-spacing: 0.06em;">
+        宏观市场晨报
+      </div>
+      <p class="header-sub">Markets Daily · 专业版 · 2026-04-08 07:00 北京时间</p>
+      <div class="audio-pill">
+        <button type="button" disabled>收听语音晨报（示意）</button>
+      </div>
+      <div class="header-info">
+        <div class="info-item">
+          <span class="info-label">演示模式</span>
+          <span class="info-value">静态 HTML</span>
+        </div>
+        <div class="info-item">
+          <span class="info-label">结构参考</span>
+          <span class="info-value">彭博早茶动线</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="content">
+      <div class="section-head">
+        <span class="name">市场快照</span>
+      </div>
+      <div class="snapshot">
+        <div class="snapshot-row">
+          <span class="label">MSCI 全球</span>
+          <span class="nums"><span class="px">812.45</span><span class="down">-0.42%</span></span>
+        </div>
+        <div class="snapshot-row">
+          <span class="label">欧洲斯托克 50</span>
+          <span class="nums"><span class="px">5,204</span><span class="down">-0.18%</span></span>
+        </div>
+        <div class="snapshot-row">
+          <span class="label">比特币</span>
+          <span class="nums"><span class="px">$86,320</span><span class="up">+1.05%</span></span>
+        </div>
+        <p class="snap-foot">正式环境请标注行情来源、延时及指数使用协议（与 <code>config.yaml</code> 品牌化配置一致即可）。</p>
+      </div>
+
+      <div class="section-head">
+        <span class="name">隔夜综述</span>
+      </div>
+      <div class="lead">
+        <p>美股三大指数小幅收跌，科技股拖累纳指；美债短端收益率上行，市场继续消化降息时点推迟的定价。<a href="#">美元</a>偏强，<a href="#">日元</a>受避险买盘支撑。大宗方面油价回落、金价高位震荡。</p>
+        <p>亚太盘前情绪谨慎，关注日内数据与央行官员讲话。以下为结构化摘要，便于与正式报告中的 AI 分析、要闻列表并列使用。</p>
+      </div>
+
+      <div class="section-head">
+        <span class="name">国际要闻</span>
+      </div>
+      <ul class="brief-bullets">
+        <li>标普 500 结束三连涨，波动率指数升至两周高位（Demo）。</li>
+        <li>地缘紧张推升油价盘中冲高后回落；黄金现货守住关键整数关口。</li>
+        <li>某跨国车企季度交付低于一致预期，盘后走弱（Demo）。</li>
+        <li>欧央行官员称需更多通胀证据再议降息，欧债收益率短线走高（Demo）。</li>
+      </ul>
+
+      <div class="section-head">
+        <span class="name">大中华新闻</span>
+      </div>
+      <ul class="brief-bullets">
+        <li>港股 ADR 隔夜多数走弱，科技与地产链承压（Demo）。</li>
+        <li>头部房企债务展期获债权人小组原则性支持，美元债波动收窄（Demo）。</li>
+        <li>监管就平台经济常态化监管发布问答，强调规范与发展并重（Demo）。</li>
+      </ul>
+
+      <div class="section-head">
+        <span class="name">今日图表</span>
+      </div>
+      <div class="chart-card">
+        <svg viewBox="0 0 320 120" width="100%" height="120" role="img" aria-label="演示柱状图">
+          <text x="160" y="16" text-anchor="middle" font-size="11" fill="#64748b" font-weight="600">全球 IPO 募资（十亿美元 · 虚构）</text>
+          <rect x="24" y="36" width="44" height="70" fill="#4f46e5" opacity="0.85" rx="2" />
+          <rect x="92" y="48" width="44" height="58" fill="#4f46e5" opacity="0.85" rx="2" />
+          <rect x="160" y="58" width="44" height="48" fill="#4f46e5" opacity="0.85" rx="2" />
+          <rect x="228" y="32" width="44" height="74" fill="#7c3aed" opacity="0.75" rx="2" />
+          <g font-size="10" fill="#94a3b8" text-anchor="middle">
+            <text x="46" y="118">Q1</text>
+            <text x="114" y="118">Q2</text>
+            <text x="182" y="118">Q3</text>
+            <text x="250" y="118">Q4</text>
+          </g>
+        </svg>
+        <p class="cap">正式版请接可追溯数据源，注明币种与口径（首发/增发/含 SPAC 等）。</p>
+      </div>
+
+      <div class="section-head">
+        <span class="name">市场一览</span>
+      </div>
+      <div class="glance-grid">
+        <div class="glance-item">
+          <div class="gl-label">美股</div>
+          <p>指数回调，半导体与互联网龙头领跌（Demo）。</p>
+        </div>
+        <div class="glance-item">
+          <div class="gl-label">中国股票</div>
+          <p>港股期指低开；A 股关注红利与成长风格是否延续（Demo）。</p>
+        </div>
+        <div class="glance-item">
+          <div class="gl-label">美债</div>
+          <p>2 年期收益率上行约 3bp，曲线略趋陡（Demo）。</p>
+        </div>
+        <div class="glance-item">
+          <div class="gl-label">外汇</div>
+          <p>美元指数高位震荡；日元走强；离岸人民币波动有限（Demo）。</p>
+        </div>
+        <div class="glance-item glance-wide">
+          <div class="gl-label">大宗</div>
+          <p>WTI 收跌；黄金小幅反弹；铜价关注库存与中国需求预期（Demo）。</p>
+        </div>
+      </div>
+
+      <div class="section-head">
+        <span class="name">经济数据日程（北京时间）</span>
+      </div>
+      <ul class="cal-list">
+        <li><span class="t">07:50</span><span>日本贸易帐（Demo）</span></li>
+        <li><span class="t">14:00</span><span>德国 CPI 初值（Demo）</span></li>
+        <li><span class="t">20:30</span><span>美国新屋开工 / 营建许可（Demo）</span></li>
+        <li><span class="t">22:30</span><span>EIA 原油库存（Demo）</span></li>
+      </ul>
+
+      <div class="section-head">
+        <span class="name">央行与政府动态</span>
+      </div>
+      <ul class="cal-list">
+        <li><span class="t">09:30</span><span>央行公开市场操作公告（Demo）</span></li>
+        <li><span class="t">15:00</span><span>国新办产业政策吹风会（Demo）</span></li>
+        <li><span class="t">22:00</span><span>美联储理事讲话（Demo）</span></li>
+      </ul>
+    </div>
+
+    <div class="footer">
+      <div class="footer-content">
+        <span class="project-name">TrendRadar</span> 样式 Demo · 专业版晨报结构<br />
+        路径：<code style="font-size:12px;">demo/professional-briefing-trendradar-style-demo.html</code>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

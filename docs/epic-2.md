@@ -150,7 +150,7 @@
 
 | AC | 条件 |
 |----|------|
-| AC-1 | `.env.example` 含 **LLM、AV、RSS/开关、飞书、条数上限、可选兜底图 URL** |
+| AC-1 | `.env.example` 含 **LLM、AV、RSS/开关、飞书、条数上限**等（配图见 §5 Q2：`send --image-url` 与 sidecar） |
 | AC-2 | 文档指向 **GitHub Secrets** 清单 |
 
 ### US-E2-10「飞书配图 / 富文本」— Mo
@@ -172,20 +172,20 @@
 
 ### Q2 说明：「图片来源」指什么？
 
-飞书里的 **那一张（或多张）图**，图片的 **URL 从哪来**。RSS 里可能有附件图 `enclosure`；或配置了 **固定兜底图**；去解析门户「头图」**不稳定**，不作默认。
+飞书里的 **那一张图**，图片的 **URL 从哪来**。compose 将 RSS中 **HTTPS** `enclosure`写入 **`*.sidecar.json`**；去解析门户「头图」**不稳定**，不作默认。**不设**环境变量兜底 URL（已移除 `BRIEFING_FALLBACK_IMAGE_URL`）。
 
 **采纳策略（默认，可改 PR）**：
 
-1. **优先**：当前用于配图的那条 RSS 新闻若含 **`enclosure` 图片 URL**，则用 **首张**。  
-2. **否则**：使用环境变量 **`BRIEFING_FALLBACK_IMAGE_URL`**（HTTPS，可选）。  
-3. **皆无**：按 US-E2-10 **降级纯文本** 并 **`issues`**。
+1. **send / e2e**：若传入 **`--image-url`（HTTPS）**，**优先**于 sidecar。  
+2. **否则**：使用 sidecar 中的 **`featured_image_url`**（来自 compose 所选 RSS 条的 HTTPS `enclosure`）。  
+3. **皆无**：仍发送 **`post`**，正文**无** `img` 行（无 `FEISHU_IMAGE_SKIPPED`）；**post 失败**时降级纯文本并记 **`FEISHU_RICH_FALLBACK`**（见 US-E2-10）。
 
 ### 确认表
 
 | 编号 | 结论 |
 |------|------|
 | Q1 | **香港公众假期**：与 **内地假期/调休** 脱钩；不发送日 = **周六、周日** + **香港公众假期**；假期数据来源 PR 说明（建议政府假期表 JSON 年度更新） |
-| Q2 | 配图 **§5 默认链**：enclosure → `BRIEFING_FALLBACK_IMAGE_URL` → 降级 |
+| Q2 | 配图 **§5 默认链**：`--image-url` → sidecar（HTTPS enclosure）→ 无图 post；post 失败再降级文本 |
 | Q3 | LLM 失败：**删除该条**国际要点；**不**阻断整次 compose |
 | Q4 | **国际**默认 **10 条**（AV `limit`/展示一致上限），**`BRIEFING_INTERNATIONAL_NEWS_LIMIT`** 可改 |
 | Q5 | 飞书 **post/图片** 权限：**已开通** |
@@ -195,7 +195,7 @@
 
 ## 6. 实现备忘
 
-- CLI：`compose`（产出 `*.sidecar.json`：RSS **HTTPS** `enclosure` 配图 URL）、`send`/`e2e`（`--image-url` → sidecar → `BRIEFING_FALLBACK_IMAGE_URL`）、`daily-gate`（CI 闸门）  
+- CLI：`compose`（产出 `*.sidecar.json`：RSS **HTTPS** `enclosure` 配图 URL）、`send`/`e2e`（`--image-url` → sidecar）、`daily-gate`（CI 闸门）  
 - **香港假期**：`hk_public_holidays.json`（按年更新）；`daily-gate` 默认 **周一至周五且非港假** 为 RUN；**`BRIEFING_DAILY_GATE_STRICT=false`** 时不拦 **周末与港假**（仅调试）  
 - **定时**：`.github/workflows/briefing-daily.yml`（UTC `0 23 * * *` ≈ 次日 **07:00 Asia/Shanghai**）+ `workflow_dispatch`  
 - **错误码**：[`briefing-error-codes.md`](briefing-error-codes.md)（含 RSS、AV、LLM、飞书配图/降级）  
