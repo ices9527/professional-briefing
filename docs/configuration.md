@@ -30,6 +30,23 @@
 - **推荐**：放在 **Actions → Variables**（与 `vars.*` 一致）。若日志里出现 `BRIEFING_DAILY_GATE_STRICT:` 后为空，多半是只建了 **Secrets** 而 workflow 曾只读 `vars`；当前 `briefing-daily.yml` 已支持 **`vars` 为空时回退 `secrets`**，但仍建议非敏感开关用 **Variables**。
 - 本地：`.env` 中同名即可。
 
+## EPIC-11（`render-professional`）
+
+专业版 HTML 与标准版 **并行**：仍由 `compose` 产出 v0 JSON；另读 **供数 B**（默认路径 `demos/briefing.pro-payload.v0.json`，可用 `BRIEFING_PRO_PAYLOAD_PATH` 覆盖）。`briefing-daily` 在 `render` 之后会多一步 **Render professional HTML**。
+
+| 变量 | 用途 |
+|------|------|
+| `BRIEFING_PRO_PAYLOAD_PATH` | B JSON 路径（相对仓库根或绝对路径） |
+| `BRIEFING_PRO_CALENDAR_MACRO_MAX` | 宏观日程最多条数，默认 `5` |
+| `BRIEFING_PRO_CALENDAR_POLICY_MAX` | 政央动态最多条数，默认 `5` |
+| `BRIEFING_PRO_WATERMARK_TEXT` | 页内水印文案（可选） |
+| `BRIEFING_PRO_FOOTER_LINE` | 页脚附加一行（可选） |
+| `BRIEFING_PRO_OVERVIEW_LLM_SKIP` | 调试：跳过综述 LLM（`1`/`true`），生产勿长期开启 |
+| `BRIEFING_PRO_OVERVIEW_MAX_RETRIES` | 综述 LLM 失败重试次数，默认 `2` |
+| `BRIEFING_LLM_*` | 与 EPIC-2 共用，供隔夜综述调用 |
+
+详见 [`epic-11-professional-edition-briefing.md`](epic-11-professional-edition-briefing.md)。
+
 ## 约束
 
 - 禁止提交真实密钥到仓库

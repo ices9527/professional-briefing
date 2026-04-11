@@ -1,0 +1,107 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.invalid/schemas/briefing-professional.v0.json",
+  "title": "BriefingProfessionalPayload v0 (B)",
+  "description": "专业版供数 JSON（与 v0 BriefingDocument 双文件合并渲染）。除注明外字段均可省略。",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "pro_market_snapshot": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["name", "price", "source_attribution"],
+        "properties": {
+          "name": { "type": "string", "minLength": 1 },
+          "symbol": { "type": "string" },
+          "price": { "type": "string", "minLength": 1 },
+          "change_pct": { "type": "string" },
+          "currency": { "type": "string" },
+          "quote_time": { "type": "string" },
+          "source_attribution": { "type": "string", "minLength": 1 }
+        }
+      }
+    },
+    "pro_overnight_narrative": {
+      "type": "array",
+      "items": { "type": "string", "minLength": 1 },
+      "description": "可选直灌综述段落；v1 默认仍由 LLM 生成，本字段非默认路径。"
+    },
+    "pro_news_sections": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "international": {
+          "type": ["array", "null"],
+          "items": { "type": "string", "minLength": 1 }
+        },
+        "greater_china": {
+          "type": ["array", "null"],
+          "items": { "type": "string", "minLength": 1 }
+        }
+      }
+    },
+    "pro_market_glance": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "美股": { "type": "string" },
+        "中国股票": { "type": "string" },
+        "美债": { "type": "string" },
+        "外汇": { "type": "string" },
+        "大宗": { "type": "string" }
+      }
+    },
+    "pro_market_glance_extra": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["label", "text"],
+        "properties": {
+          "label": { "type": "string", "minLength": 1 },
+          "text": { "type": "string", "minLength": 1 }
+        }
+      }
+    },
+    "pro_calendar_macro": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["time_local", "title"],
+        "properties": {
+          "time_local": { "type": "string", "minLength": 1 },
+          "title": { "type": "string", "minLength": 1 },
+          "country": { "type": "string" },
+          "importance": { "type": "string" }
+        }
+      }
+    },
+    "pro_calendar_policy": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["time_local", "title"],
+        "properties": {
+          "time_local": { "type": "string", "minLength": 1 },
+          "title": { "type": "string", "minLength": 1 },
+          "country": { "type": "string" },
+          "importance": { "type": "string" }
+        }
+      }
+    },
+    "branding": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "header_meta_left_label": { "type": "string" },
+        "header_meta_left_value": { "type": "string" },
+        "header_meta_right_label": { "type": "string" },
+        "header_meta_right_value": { "type": "string" }
+      }
+    }
+  }
+}

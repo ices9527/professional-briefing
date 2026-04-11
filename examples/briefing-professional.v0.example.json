@@ -1,0 +1,45 @@
+{
+  "pro_market_snapshot": [
+    {
+      "name": "MSCI 全球",
+      "price": "812.45",
+      "change_pct": "-0.42%",
+      "source_attribution": "示例：请替换为合规来源与延时说明"
+    },
+    {
+      "name": "比特币",
+      "symbol": "BTC",
+      "price": "$86,320",
+      "change_pct": "+1.05%",
+      "currency": "USD",
+      "quote_time": "盘前",
+      "source_attribution": "示例数据"
+    }
+  ],
+  "pro_news_sections": {
+    "international": null,
+    "greater_china": ["大中华栏位可由 B 覆盖时在此供稿（示例）"]
+  },
+  "pro_market_glance": {
+    "美股": "指数回调，半导体与互联网龙头领跌（示例）。",
+    "中国股票": "港股期指低开；A 股关注风格轮动（示例）。",
+    "美债": "短端收益率上行，曲线略趋陡（示例）。",
+    "外汇": "美元指数高位震荡；日元走强（示例）。",
+    "大宗": "油价回落、金价震荡（示例）。"
+  },
+  "pro_market_glance_extra": [
+    { "label": "加密", "text": "大盘币种波动收窄（示例）。" }
+  ],
+  "pro_calendar_macro": [
+    { "time_local": "20:30", "title": "美国新屋开工（示例）", "country": "美国" }
+  ],
+  "pro_calendar_policy": [
+    { "time_local": "22:00", "title": "美联储官员讲话（示例）", "country": "美国" }
+  ],
+  "branding": {
+    "header_meta_left_label": "模式",
+    "header_meta_left_value": "专业版",
+    "header_meta_right_label": "日期",
+    "header_meta_right_value": "与 v0 对齐"
+  }
+}

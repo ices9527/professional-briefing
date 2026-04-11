@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import os
 from dataclasses import dataclass
+from pathlib import Path
 
 
 def _getenv(name: str) -> str | None:
@@ -157,3 +158,47 @@ def load_compose_config() -> ComposeConfig:
         http_timeout_s=http_timeout_s,
         llm_timeout_s=llm_timeout_s,
     )
+
+
+@dataclass(frozen=True, slots=True)
+class ProfessionalRenderEnv:
+    """EPIC-11：供数路径、日历上限、水印页脚、综述 LLM 调试开关。"""
+
+    pro_payload_path: Path
+    calendar_macro_max: int
+    calendar_policy_max: int
+    watermark_text: str | None
+    footer_line: str | None
+    overview_llm_skip: bool
+    overview_max_retries: int
+
+
+def load_professional_render_env(repo_root: Path) -> ProfessionalRenderEnv:
+    rel = _getenv("BRIEFING_PRO_PAYLOAD_PATH") or "demos/briefing.pro-payload.v0.json"
+    p = Path(rel)
+    if not p.is_absolute():
+        p = repo_root / p
+    macro_m = int(_getenv("BRIEFING_PRO_CALENDAR_MACRO_MAX") or "5")
+    pol_m = int(_getenv("BRIEFING_PRO_CALENDAR_POLICY_MAX") or "5")
+    macro_m = max(0, macro_m)
+    pol_m = max(0, pol_m)
+    return ProfessionalRenderEnv(
+        pro_payload_path=p,
+        calendar_macro_max=macro_m,
+        calendar_policy_max=pol_m,
+        watermark_text=_getenv("BRIEFING_PRO_WATERMARK_TEXT"),
+        footer_line=_getenv("BRIEFING_PRO_FOOTER_LINE"),
+        overview_llm_skip=_truthy_env("BRIEFING_PRO_OVERVIEW_LLM_SKIP"),
+        overview_max_retries=max(0, int(_getenv("BRIEFING_PRO_OVERVIEW_MAX_RETRIES") or "2")),
+    )
+
+
+def load_llm_settings_for_professional_overview() -> (
+    tuple[str | None, str | None, str | None, float]
+):
+    """与 EPIC-2 共用 BRIEFING_LLM_*；仅用于专业版综述。"""
+    base = _getenv("BRIEFING_LLM_BASE_URL")
+    key = _getenv("BRIEFING_LLM_API_KEY")
+    model = _getenv("BRIEFING_LLM_MODEL")
+    timeout_s = float(_getenv("BRIEFING_LLM_TIMEOUT_S") or "60")
+    return base, key, model, timeout_s

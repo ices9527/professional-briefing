@@ -34,3 +34,6 @@ build/
 
 # --- IDE（个人本地配置，不推仓库）---
 .idea/
+
+# --- EPIC-11 专业版 HTML（日更/流水线生成；参考 Demo 留在 demos/trendradar-reference/）---
+demos/briefing.professional*.html

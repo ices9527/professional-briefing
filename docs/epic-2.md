@@ -206,5 +206,6 @@
 ## 7. 相关文档
 
 - [`configuration.md`](configuration.md)（配置分层）  
+- [`epic-11-professional-edition-briefing.md`](epic-11-professional-edition-briefing.md)（EPIC-11：专业版多段晨报，并行轨，**不改变本文**）  
 - [`epic-3-deferred.md`](epic-3-deferred.md)（FMP）  
 - [`adr/001-python-uv-and-github-actions.md`](adr/001-python-uv-and-github-actions.md)

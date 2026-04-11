@@ -52,6 +52,17 @@ jobs:
             --input demos/briefing.daily.v0.json \
             --out demos/briefing.daily.v0.html
 
+      - name: Render professional HTML (EPIC-11)
+        if: steps.gate.outputs.should_run == 'true'
+        env:
+          BRIEFING_LLM_BASE_URL: ${{ secrets.BRIEFING_LLM_BASE_URL }}
+          BRIEFING_LLM_API_KEY: ${{ secrets.BRIEFING_LLM_API_KEY }}
+          BRIEFING_LLM_MODEL: ${{ secrets.BRIEFING_LLM_MODEL }}
+        run: |
+          uv run python -m professional_briefing.cli render-professional \
+            --v0 demos/briefing.daily.v0.json \
+            --out demos/briefing.professional.daily.html
+
       - name: Send Feishu
         if: steps.gate.outputs.should_run == 'true'
         env:

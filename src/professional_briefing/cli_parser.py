@@ -8,6 +8,7 @@ from professional_briefing.cli_commands import (
     cmd_daily_gate,
     cmd_e2e,
     cmd_render,
+    cmd_render_professional,
     cmd_send,
     cmd_validate,
 )
@@ -102,6 +103,32 @@ def _add_compose_parser(sub: argparse._SubParsersAction, schema: Path, root: Pat
     pc.set_defaults(fn=cmd_compose)
 
 
+def _add_render_professional_parser(
+    sub: argparse._SubParsersAction,
+    root: Path,
+    schema_v0: Path,
+    example_v0: Path,
+) -> None:
+    pro_schema = root / "schemas" / "briefing-professional.v0.json"
+    out_def = root / "demos" / "briefing.professional.v0.html"
+    pp = sub.add_parser(
+        "render-professional",
+        help="合并 v0 + 专业供数 B，调用综述 LLM，输出专业版 HTML（EPIC-11）",
+    )
+    pp.add_argument("--schema", default=str(schema_v0), help="v0 BriefingDocument JSON Schema 路径")
+    pp.add_argument("--v0", default=str(example_v0), help="已校验或可校验的 v0 JSON")
+    pp.add_argument("--pro-schema", default=str(pro_schema), help="B 的 JSON Schema 路径")
+    pp.add_argument(
+        "--pro-payload",
+        default=None,
+        help=(
+            "专业供数 B 路径；默认 BRIEFING_PRO_PAYLOAD_PATH 或 demos/briefing.pro-payload.v0.json"
+        ),
+    )
+    pp.add_argument("--out", default=str(out_def), help="输出 HTML 路径")
+    pp.set_defaults(fn=cmd_render_professional)
+
+
 def _add_daily_gate_parser(sub: argparse._SubParsersAction) -> None:
     pg = sub.add_parser(
         "daily-gate",
@@ -123,5 +150,6 @@ def build_parser() -> argparse.ArgumentParser:
     _add_send_parser(sub, schema, example)
     _add_e2e_parser(sub, schema, example, demo)
     _add_compose_parser(sub, schema, root)
+    _add_render_professional_parser(sub, root, schema, example)
     _add_daily_gate_parser(sub)
     return p

@@ -16,6 +16,9 @@ class ErrorCode(StrEnum):
     LLM_TRANSLATE_SKIPPED = "LLM_TRANSLATE_SKIPPED"
     FEISHU_IMAGE_SKIPPED = "FEISHU_IMAGE_SKIPPED"
     FEISHU_RICH_FALLBACK = "FEISHU_RICH_FALLBACK"
+    PROFESSIONAL_PAYLOAD_INVALID = "PROFESSIONAL_PAYLOAD_INVALID"
+    PRO_OVERVIEW_LLM_FAILED = "PRO_OVERVIEW_LLM_FAILED"
+    PRO_OVERVIEW_LLM_SKIPPED = "PRO_OVERVIEW_LLM_SKIPPED"
 
 
 Severity = StrEnum(
@@ -118,5 +121,29 @@ ERROR_SPECS: Final[dict[ErrorCode, ErrorSpec]] = {
         severity=Severity.WARN,
         action_hint="已尝试改发纯文本；检查机器人发消息权限与 post 内容大小。",
         blame=Blame.EXTERNAL,
+    ),
+    ErrorCode.PROFESSIONAL_PAYLOAD_INVALID: ErrorSpec(
+        code=ErrorCode.PROFESSIONAL_PAYLOAD_INVALID,
+        message_template="专业版供数无效：{detail}",
+        retryable=False,
+        severity=Severity.ERROR,
+        action_hint="检查 B JSON 路径与内容是否符合 schemas/briefing-professional.v0.json。",
+        blame=Blame.CONFIG,
+    ),
+    ErrorCode.PRO_OVERVIEW_LLM_FAILED: ErrorSpec(
+        code=ErrorCode.PRO_OVERVIEW_LLM_FAILED,
+        message_template="专业版综述 LLM 失败：{detail}",
+        retryable=True,
+        severity=Severity.WARN,
+        action_hint="检查 BRIEFING_LLM_* 与网络；页面已显示固定降级句。",
+        blame=Blame.EXTERNAL,
+    ),
+    ErrorCode.PRO_OVERVIEW_LLM_SKIPPED: ErrorSpec(
+        code=ErrorCode.PRO_OVERVIEW_LLM_SKIPPED,
+        message_template="专业版综述 LLM 已跳过：{detail}",
+        retryable=False,
+        severity=Severity.INFO,
+        action_hint="生产环境勿长期开启 BRIEFING_PRO_OVERVIEW_LLM_SKIP。",
+        blame=Blame.CONFIG,
     ),
 }
