@@ -10,6 +10,7 @@ from professional_briefing.cli_commands import (
     cmd_render,
     cmd_render_professional,
     cmd_send,
+    cmd_update_market_snapshot,
     cmd_validate,
 )
 
@@ -129,6 +130,27 @@ def _add_render_professional_parser(
     pp.set_defaults(fn=cmd_render_professional)
 
 
+def _add_update_market_snapshot_parser(sub: argparse._SubParsersAction, root: Path) -> None:
+    tickers_def = root / "config" / "pro-market-snapshot.tickers.yaml"
+    pro_schema = root / "schemas" / "briefing-professional.v0.json"
+    ps = sub.add_parser(
+        "update-market-snapshot",
+        help="US-E11-10：按 YAML 拉取行情并 Merge 写入 B 的 pro_market_snapshot",
+    )
+    ps.add_argument(
+        "--tickers",
+        default=str(tickers_def),
+        help="标的 YAML 路径（默认同目录 config/pro-market-snapshot.tickers.yaml）",
+    )
+    ps.add_argument(
+        "--pro-payload",
+        default=None,
+        help="供数 B 路径；默认 BRIEFING_PRO_PAYLOAD_PATH 或 demos/briefing.pro-payload.v0.json",
+    )
+    ps.add_argument("--pro-schema", default=str(pro_schema), help="B 的 JSON Schema 路径")
+    ps.set_defaults(fn=cmd_update_market_snapshot)
+
+
 def _add_daily_gate_parser(sub: argparse._SubParsersAction) -> None:
     pg = sub.add_parser(
         "daily-gate",
@@ -151,5 +173,6 @@ def build_parser() -> argparse.ArgumentParser:
     _add_e2e_parser(sub, schema, example, demo)
     _add_compose_parser(sub, schema, root)
     _add_render_professional_parser(sub, root, schema, example)
+    _add_update_market_snapshot_parser(sub, root)
     _add_daily_gate_parser(sub)
     return p

@@ -1,0 +1,47 @@
+# US-E11-10：市场快照标的（单一配置源）。增删行即可，勿在 Python 里硬编码列表。
+# 规范见 docs/epic-11-professional-edition-briefing.md §5.0.3
+version: 1
+defaults:
+  source_chain_greater_china: [akshare, yfinance, sina]
+  source_chain_global: [finnhub, yfinance]
+instruments:
+  - id: sse_composite
+    display_name: 上证指数
+    region: greater_china
+    symbols: { akshare: "000001", finnhub: null, yfinance: "000001.SS", sina: "sh000001" }
+  - id: csi300
+    display_name: 沪深300
+    region: greater_china
+    symbols: { akshare: "000300", finnhub: null, yfinance: "000300.SS", sina: "sh000300" }
+  - id: hsi
+    display_name: 恒生指数
+    region: greater_china
+    symbols: { akshare: "HSI", finnhub: "^HSI", yfinance: "^HSI", sina: "hkHSI" }
+  - id: hstech
+    display_name: 恒生科技
+    region: greater_china
+    symbols: { akshare: "HSTECH", finnhub: "^HSTECH", yfinance: "^HSTECH", sina: null }
+  - id: sp500
+    display_name: 标普500
+    region: global
+    symbols: { akshare: null, finnhub: "^GSPC", yfinance: "^GSPC", sina: "gb^GSPC" }
+  - id: nasdaq_ixic
+    display_name: 纳斯达克
+    region: global
+    symbols: { akshare: null, finnhub: "^IXIC", yfinance: "^IXIC", sina: "gb^IXIC" }
+  - id: btc
+    display_name: 比特币
+    region: global
+    symbols: { akshare: null, finnhub: "BINANCE:BTCUSDT", yfinance: "BTC-USD", sina: "gb_BTCUSD" }
+  - id: brent
+    display_name: 布伦特原油
+    region: global
+    symbols: { akshare: null, finnhub: null, yfinance: "BZ=F", sina: null }
+  - id: dxy
+    display_name: 美元指数
+    region: global
+    symbols: { akshare: null, finnhub: null, yfinance: "DX-Y.NYB", sina: null }
+  - id: usdcny
+    display_name: 人民币汇率
+    region: global
+    symbols: { akshare: null, finnhub: null, yfinance: "USDCNY=X", sina: null }

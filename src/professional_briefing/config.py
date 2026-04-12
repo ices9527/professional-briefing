@@ -193,9 +193,14 @@ def load_professional_render_env(repo_root: Path) -> ProfessionalRenderEnv:
     )
 
 
-def load_llm_settings_for_professional_overview() -> (
-    tuple[str | None, str | None, str | None, float]
-):
+def finnhub_api_key() -> str | None:
+    """US-E11-10：Finnhub REST；与 BRIEFING_FINNHUB_API_KEY 对齐。"""
+    return _getenv("BRIEFING_FINNHUB_API_KEY")
+
+
+def load_llm_settings_for_professional_overview() -> tuple[
+    str | None, str | None, str | None, float
+]:
     """与 EPIC-2 共用 BRIEFING_LLM_*；仅用于专业版综述。"""
     base = _getenv("BRIEFING_LLM_BASE_URL")
     key = _getenv("BRIEFING_LLM_API_KEY")

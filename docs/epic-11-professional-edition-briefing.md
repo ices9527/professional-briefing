@@ -70,6 +70,123 @@ v1 区块目标（无图表层级）：
 
 约定：**Mo** 必须 · **S** 尽量 · **C** 明确推迟；验收条件 **AC-1…**。
 
+### 5.0 用户故事一览（索引）
+
+| ID | 标题 | 优先级 | 一句话价值 |
+|----|------|--------|------------|
+| US-E11-01 | 专业版数据契约与示例 | **Mo** | Schema + 示例 + 校验，避免供数字段静默漂移 |
+| US-E11-02 | 供数 ingest | **Mo** | 从本地路径读 B；失败有 `issues`、不拖垮整进程 |
+| US-E11-03 | 专业版 HTML 渲染（无图表） | **Mo** | 单页 HTML 对齐 TrendRadar Demo 信息架构（无「今日图表」） |
+| US-E11-04 | 合并 v0 与供数并产出 HTML | **Mo** | 一条命令（`render-professional`）合成专业版 |
+| US-E11-05 | 要闻分栏映射（按栏） | **Mo** | 国际/大中华可分别来自 v0 或 B（§5.7） |
+| US-E11-06 | 降级与 6.2 | **Mo** | 单块失败可追踪、禁止用假数据填空 |
+| US-E11-07 | 配置与文档 | **S** | `.env.example` / `configuration.md` 列出 EPIC-11 变量 |
+| US-E11-08 | 隔夜综述 LLM（v1） | **Mo** | 默认每期 LLM 综述；失败固定降级句 + `issues` |
+| US-E11-09 | 可编程图表模块 | **C（v2）** | 「今日图表」类模块，非 v1 DoD |
+| US-E11-10 | 市场快照供数（同仓独立脚本，方案 A） | **Mo** | 同仓库内独立脚本 + **独立 Workflow** 写入 B 的 `pro_market_snapshot`；标的由 **YAML** 配置 |
+
+**运维前置（快照 / US-E11-10）**：凭据与环境就绪清单见 **§5.0.5**（与 §5.0.4「需提供」对照）。
+
+**引擎侧（Mo）与供数侧**：US-E11-01～06、**08**、**10** 为 v1 **Mo**（含快照供数自动化）；US-E11-07 为 **S**。US-E11-10 采用 **方案 A**：与 **`briefing-daily` 解耦**，通过 **另建 Workflow** 更新 B；细则见 **§5.0.1～5.0.5**。
+
+### 5.0.1 供数 B 与快照：写入策略（**工程建议**，产品可采纳）
+
+| 议题 | 建议 | 理由 |
+|------|------|------|
+| **Merge 还是整文件覆盖** | **Merge**：脚本只更新 **`pro_market_snapshot`**（及实现时约定的辅助字段），**保留** B 内 `pro_market_glance`、`pro_calendar_*`、`pro_news_sections`、`branding` 等 | 避免覆盖编辑手工维护的日程/一览/要闻覆盖 |
+| **是否把每日 B 提交 Git** | **默认不提交**「日更全量 B」；仓库保留 **空壳/示例**（如 `demos/briefing.pro-payload.v0.json` 或 `examples/`） | 减噪、减误提交；生产 B 留在 **runner 工作区** 或 **artifact**，与 `render-professional` 路径约定一致即可 |
+
+### 5.0.2 独立 GitHub Workflow 与密钥（**产品已定：另建 Workflow**）
+
+- **独立 workflow 文件**（名称实现时自定，如 `pro-market-snapshot-daily.yml`）：职责为 **读 YAML 标的清单 → 按链路透拉取 → Merge 写入 B**（路径同 `BRIEFING_PRO_PAYLOAD_PATH` / 默认 `demos/briefing.pro-payload.v0.json`）。**不**并入 `briefing-daily.yml` 的必选步骤（方案 A）。  
+- **调度**：建议 **早于** `briefing-daily` 足够时间执行（如 **15～30 分钟**），或两 workflow 同仓内用 **artifact / 约定路径**衔接（实现 PR 定稿）。  
+- **密钥**：**Finnhub** 使用环境变量 **`BRIEFING_FINNHUB_API_KEY`**（**已定**）。**GitHub Actions** 写入 **Secrets**；**本地**写入 **`.env`**（不入库），**同名**即可。实现 PR 须同步 `.env.example` 与 `configuration.md`。
+
+### 5.0.3 市场快照标的清单（**YAML，可配置**）
+
+以下为 **规范示例**（实现时文件路径以 PR 为准，建议 `config/pro-market-snapshot.tickers.yaml`）。**`region`** 用于选择 **大中华区链** vs **国际链**（与产品讨论的 AKShare / Finnhub / yfinance / 新浪降级一致；**实现 PR 映射到具体调用**）。
+
+- **`symbols` 下各源**：实现阶段按真实 API 补全；表中 **`null` 表示待实现或未使用** 。  
+- 增删标的：原则上 **只改 YAML**，不改 Python 硬编码列表（**US-E11-10 验收倾向**）。
+- **纳斯达克（已定）**：指 **纳斯达克综合指数 IXIC**，行情符号 **`^IXIC`**（YAML 中 `nasdaq_ixic`）。
+
+### 5.0.4 快照源：需你方提供的内容（清单）
+
+实现 US-E11-10 时，数据源侧 **需要你准备**如下（无 Key 的源亦列出，便于运维心里有数）：
+
+| 数据源 | 你需提供 | 放入何处 | 说明 |
+|--------|----------|----------|------|
+| **Finnhub** | 在 [finnhub.io](https://finnhub.io) 注册账号并创建 **API Key** | 本地：`.env` 中 `BRIEFING_FINNHUB_API_KEY`；CI：仓库 **Actions → Secrets** 同名 | 国际链 **主源**（标普、纳指 IXIC、部分港股/加密等，以 YAML 为准）；注意免费层 **调用频率** |
+| **AKShare** | **无 Key** | 仅需在运行环境安装依赖（`pip`/`uv`） | 大中华链 **主源**；依赖 Python 包与 **网络可达性**（CI runner 需能访问数据源） |
+| **yfinance** | **无 Key** | 同安装依赖 | **降级**用；非官方接口，延迟与稳定性以实际为准 |
+| **新浪 sinajs** | **无 Key** | 无需配置，脚本内 HTTP | **最后降级**；部分标的见 YAML，**格式需实现侧解析** |
+
+**不要求你单独提供**的：各标的 **具体 symbol 映射**以仓库内 **YAML**（§5.0.3）为单一配置源；若日后增加 **FMP** 等付费源，另开故事并在表中补「Key + Secret 名」。
+
+```yaml
+version: 1
+defaults:
+  source_chain_greater_china: [akshare, yfinance, sina]
+  source_chain_global: [finnhub, yfinance]
+instruments:
+  - id: sse_composite
+    display_name: 上证指数
+    region: greater_china
+    symbols: { akshare: "000001", finnhub: null, yfinance: "000001.SS", sina: "sh000001" }
+  - id: csi300
+    display_name: 沪深300
+    region: greater_china
+    symbols: { akshare: "000300", finnhub: null, yfinance: "000300.SS", sina: "sh000300" }
+  - id: hsi
+    display_name: 恒生指数
+    region: greater_china
+    symbols: { akshare: "HSI", finnhub: "^HSI", yfinance: "^HSI", sina: "hkHSI" }
+  - id: hstech
+    display_name: 恒生科技
+    region: greater_china
+    symbols: { akshare: "HSTECH", finnhub: "^HSTECH", yfinance: "^HSTECH", sina: null }
+  - id: sp500
+    display_name: 标普500
+    region: global
+    symbols: { akshare: null, finnhub: "^GSPC", yfinance: "^GSPC", sina: "gb^GSPC" }
+  - id: nasdaq_ixic
+    display_name: 纳斯达克
+    region: global
+    symbols: { akshare: null, finnhub: "^IXIC", yfinance: "^IXIC", sina: "gb^IXIC" }
+  - id: btc
+    display_name: 比特币
+    region: global
+    symbols: { akshare: null, finnhub: "BINANCE:BTCUSDT", yfinance: "BTC-USD", sina: "gb_BTCUSD" }
+  - id: brent
+    display_name: 布伦特原油
+    region: global
+    symbols: { akshare: null, finnhub: null, yfinance: "BZ=F", sina: null }
+  - id: dxy
+    display_name: 美元指数
+    region: global
+    symbols: { akshare: null, finnhub: null, yfinance: "DX-Y.NYB", sina: null }
+  - id: usdcny
+    display_name: 人民币汇率
+    region: global
+    symbols: { akshare: null, finnhub: null, yfinance: "USDCNY=X", sina: null }
+```
+
+**说明**：`brent` / `dxy` / `usdcny` 的 **Finnhub** 符号需在实现时按官方文档填入；上表 **`null`** 表示当前规范占位。`布伦特` 默认 yfinance 使用 **`BZ=F`**（布伦特连续）；若产品要 WTI 可另开 `id` 或改 `yfinance` 符号。
+
+### 5.0.5 US-E11-10：运维前置与用户故事勾稽
+
+**目的**：把「市场快照」相关的 **运维准备** 写进 EPIC，与 **US-E11-10** 验收、独立 workflow 上线对齐；与 §5.0.4「需提供什么」**一一对应**。
+
+| 前置项 | 用户故事 | 完成标准（验收时核对） |
+|--------|----------|------------------------|
+| **Finnhub API Key** | US-E11-10（AC-1、AC-2：workflow/脚本可调用国际链） | ① 本地 **`.env`** 已设置 `BRIEFING_FINNHUB_API_KEY`（**不**提交 Git）；② **GitHub Actions → Secrets** 已创建 **同名** Secret，供 **独立快照 workflow** `env` 注入 |
+| **无 Key 源就绪** | US-E11-10（AC-6：降级链） | 实现 PR 在 **依赖文件** 中声明 `akshare` / `yfinance` 等；CI **网络**可访问对应端点（失败时走降级，不伪造） |
+| **YAML 标的** | US-E11-10（AC-3） | 仓库内提交 **`config/pro-market-snapshot.tickers.yaml`**（或 PR 最终路径），内容与 **§5.0.3** 规范一致 |
+
+**产品进度记录（非自动状态）**：**Finnhub** 密钥 **已在本地 `.env` 与 GitHub Actions Secrets 完成配置**（运维已操作）。**新 fork / 新环境** 仍须按上表自行配置；复制本文时可删去本段或改写日期。
+
+**与 US-E11-10 DoD 的关系**：独立 workflow **首次合并前**应满足表中 **Finnhub** 行；无 Key 行与 YAML 行随 **E11-W10** 实现 PR 关闭。
+
 ### 5.1 建议实施顺序（依赖）
 
 1. US-E11-01（契约 + 示例 + CI 校验）  
@@ -80,7 +197,8 @@ v1 区块目标（无图表层级）：
 6. US-E11-08（隔夜综述 **LLM**，v1 **Mo**）  
 7. US-E11-06（降级与 6.2）  
 8. US-E11-07（文档与 Secrets 清单）— **S**  
-9. US-E11-09（可编程图表）— **C（v2）**
+9. US-E11-09（可编程图表）— **C（v2）**  
+10. US-E11-10（市场快照供数 + 独立 Workflow + YAML）— **Mo**；依赖 US-E11-01；可与管线工程 **并行开发**，但 **v1 整体 DoD** 须含本故事闭环
 
 ---
 
@@ -203,9 +321,30 @@ v1 区块目标（无图表层级）：
 
 ---
 
+### US-E11-10「市场快照供数（同仓独立脚本 + 独立 Workflow，方案 A）」— **Mo**
+
+**作为** 运维/数据负责人，**我希望** 在 **本仓库内** 用 **独立脚本** 与 **独立 GitHub Workflow**（与 `briefing-daily` 解耦）按 **YAML 可配置标的** 与约定优先级拉取/合并行情，并 **Merge** 写入 B 的 **`pro_market_snapshot`**，**以便** 专业版 HTML 默认有真实快照且不拖垮主流水线。
+
+**方案约定（产品已选）**：**A** — **同仓**；**另建 Workflow**（§5.0.2）；**不**作为 `briefing-daily` 内必选步骤；密钥 **Secrets + 本地 .env**（§5.0.2）；标的清单 **§5.0.3 YAML**。单标的/整源失败时沿用 **数据层 / 区块级降级**，**不**伪造价格。
+
+| AC | 条件 |
+|----|------|
+| AC-1 | 仓库内 **可执行入口**（如 `scripts/`）+ **文档**（README 或 `docs` 一节）：依赖、**环境变量与 Secrets 名称**、B 输出路径、与 `briefing-daily` 的 **时间先后** 建议 |
+| AC-2 | **`.github/workflows/` 下独立 workflow**（名称自定）可在 CI 中跑通：checkout → 装依赖 → 跑脚本 → 产出可读的 B（路径与 `BRIEFING_PRO_PAYLOAD_PATH` 约定一致） |
+| AC-3 | 标的列表来自 **仓库内 YAML**（规范见 §5.0.3；默认包含 **上证指数、沪深300、恒生指数、恒生科技、标普500、纳斯达克、比特币、布伦特原油、美元指数、人民币汇率**）；**增删标的以改 YAML 为主** |
+| AC-4 | 写入策略优先 **Merge** `pro_market_snapshot` 入现有 B，**不**无意覆盖其它块（§5.0.1）；若 B 不存在可创建最小合法 JSON |
+| AC-5 | 输出行项符合 **`schemas/briefing-professional.v0.json`** 中 `pro_market_snapshot`；**单标的失败**跳过该行；`source_attribution` **如实**标出实际数据源与延迟口径（文案模板 PR 定） |
+| AC-6 | 实现 **分层降级**（大中华链 / 国际链，与 §5.0.3 `defaults.source_chain_*` 一致）；**可选** 短 TTL 缓存（PR 说明） |
+
+**依赖**：US-E11-01；**运维前置**：§5.0.5（**Finnhub** 等）；**运行上** `briefing-daily` 或本地须在快照 workflow **成功写入 B 之后**再跑 `render-professional`（或接受快照空态降级）。
+
+**非目标（本故事）**：不将快照步骤 **合并进** `briefing-daily.yml`；HTTPS 拉取 B 仍遵循 US-E11-02 v1 范围。
+
+---
+
 ### 5.2 Definition of Done（EPIC-11 v1）
 
-- 所有 **Mo** 故事（**E11-01～E11-06** 与 **E11-08**）AC 完成并有证据（PR / 样例 HTML / 手工清单）  
+- 所有 **Mo** 故事（**E11-01～E11-06**、**E11-08** 与 **E11-10**）AC 完成并有证据（PR / 样例 HTML / workflow 运行记录 / 手工清单）  
 - **S** 故事（**E11-07**）可随 v1 或紧跟发版，**不**作为 Mo 阻断条件（团队若要求 v1 必含文档，可将 E11-07 升为 Mo）  
 - **`briefing-daily.yml`** 在 v1 中包含 **专业版 HTML** 生成步骤（与 §5.5流水线约定一致）  
 - `ruff`、`pytest` 通过；**至少一份** 全字段供数示例 + 对应专业版 HTML  
@@ -297,7 +436,7 @@ v1 区块目标（无图表层级）：
 | **水印 / 页脚** | **环境变量** 配置（§5.4 Q5）。 |
 | **综述 LLM** | **v1 Mo**；**默认每期调用**总结，**不假设** B 含「已有隔夜正文」（§5.8）；失败固定句见下行。 |
 | **综述 LLM 失败固定句** | 正文展示（转义后）：「本日综述未能自动生成，请以下方「国际要闻」「大中华新闻」中的要点及原文链接为准；若需排查原因，请查看本期 `issues` 中的说明。」 可同时 **有限次重试**；仍失败则显示该句 + `issues`。 |
-| **GitHub Actions** | **v1** 在 **`briefing-daily.yml`** 中于 `compose`（及既有 `render`）之后增加 **专业版 HTML** 生成（§5.7 D3）；`--v0` / B 路径、输出路径由 PR 约定（可 Variables/Secrets）。 |
+| **GitHub Actions** | **v1**：**`briefing-daily.yml`** 在 `compose` / `render` 之后含 **专业版 HTML**（§5.7 D3）。**另建独立 workflow** 负责 **市场快照 → 写 B**（US-E11-10 / §5.0.2），**不**并入 `briefing-daily` 必选步骤。 |
 | **CLI 子命令（v1）** | 暂定 **`render-professional`**（§5.7 D5）；形如 `python -m professional_briefing.cli render-professional --v0 … --pro-payload … --out …`（参数名以 PR 为准）。 |
 | **B 的默认路径（固定路径策略）** | **仓库内单一固定相对路径**，便于 CI 与本地一致：暂定 **`demos/briefing.pro-payload.v0.json`**（与 `demos/briefing.daily.v0.json` 同目录）。可通过环境变量 **`BRIEFING_PRO_PAYLOAD_PATH`** 覆盖；未设置时使用该默认。**若首 PR 改用其他路径，须同步 workflow、`.env.example` 与本文。** |
 | **专业版 HTML 与 Git** | 日更/流水线生成的专业版 HTML **不入库**：见仓库根 **`/.gitignore`**（`demos/briefing.professional*.html`）。**参考用静态 Demo** 仍放在 `demos/trendradar-reference/` 等已跟踪路径。 |
@@ -306,7 +445,7 @@ v1 区块目标（无图表层级）：
 
 ### 5.6 执行拆分：迭代包
 
-> 本节把 §5 中 **US-E11-01～09** 落成 **可逐包提交的实现顺序**。§5.7（D1～D5）**已定**。
+> 本节把 §5 中 **US-E11-01～10**（及 09 v2）落成 **可逐包提交的实现顺序**。§5.7（D1～D5）**已定**。
 
 **与上级 US 的映射**
 
@@ -320,9 +459,10 @@ v1 区块目标（无图表层级）：
 | **E11-W8** | 综述 **LLM**（v1 **Mo**）+ 固定降级句 + 重试；挂入合并管线或 CLI | E11-08 |
 | **E11-W6** | **分块降级**、错误码写入 [`briefing-error-codes.md`](briefing-error-codes.md)、与 6.2 一致 | E11-06 |
 | **E11-W7** | `.env.example`（EPIC-11 节）+ `configuration.md` 补充 | E11-07（S） |
+| **E11-W10** | 快照脚本 + **YAML 标的** + **独立 workflow** + Merge 写 B；Secrets / `.env` 文档 | E11-10（**Mo**） |
 | **E11-W9** | 可编程图表（**C / v2**） | E11-09 |
 
-**推荐依赖顺序**：`W1 → W2 → W3 → W4 → W5 → W8 → W6`；`W7` 与 `W5` 可并行；`W9` 另立项。
+**推荐依赖顺序**：`W1 → W2 → W3 → W4 → W5 → W8 → W6`；**`W10` 与 `W5` 可并行或紧随 W1**（快照不阻塞渲染管线首次合并，但 **v1 DoD** 须含 W10）；`W7` 与 `W5` 可并行；`W9` 另立项。
 
 **每个迭代包建议附**：样例输入文件、生成 HTML 截图或快照测试（除 W1 可仅 JSON fixture）。
 
@@ -365,7 +505,7 @@ v1 区块目标（无图表层级）：
 1. **行情**：选用哪类供应商、展示许可与 **延时/实时** 标注口径。  
 2. **供数通道（运维）**：v1 已定为 **仓库/工作区内路径**；若日后需 **对象存储 / 受控 HTTPS** 拉 B，在 v1.1+ 另开故事并与 Secrets 策略对齐。  
 
-**已确认（见 §5.4 · §5.5 · §5.7）**：综述 LLM **v1 Mo**、**共用** `BRIEFING_LLM_*`；失败用 **固定降级句**。水印/页脚 **环境变量**。要闻 **`pro_news_sections`：按栏 + 触发条件 A**（§5.7）。日程 **分两上限各 5**。v1 **无 HTTPS ingest**；**`briefing-daily.yml` 增加专业版 HTML**。CLI 子命令暂定 **`render-professional`**。默认 **不** 使用 TrendRadar 商标。
+**已确认（见 §5.4 · §5.5 · §5.7 · §5.0）**：综述 LLM **v1 Mo**、**共用** `BRIEFING_LLM_*`；失败用 **固定降级句**。水印/页脚 **环境变量**。要闻 **`pro_news_sections`：按栏 + 触发条件 A**（§5.7）。日程 **分两上限各 5**。v1 **无 HTTPS ingest**；**`briefing-daily.yml` 增加专业版 HTML**。CLI 子命令暂定 **`render-professional`**。默认 **不** 使用 TrendRadar 商标。**市场快照供数 US-E11-10 为 Mo**：**同仓**、**独立 Workflow**、**YAML 配置标的**（§5.0.3）；**Finnhub** 密钥名为 **`BRIEFING_FINNHUB_API_KEY`**（Secrets + 本地 `.env`）。**纳斯达克** 指 **IXIC**（`^IXIC`）。详见 §5.0.4 **快照源清单**、§5.0.5 **运维前置与 US-E11-10 勾稽**（含 Finnhub 配置进度记录）。
 
 ---
 

@@ -16,6 +16,10 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
+      - name: UTC date for market snapshot cache
+        id: utc_ymd
+        run: echo "ymd=$(date -u +%Y%m%d)" >> $GITHUB_OUTPUT
+
       - name: Set up Python
         uses: actions/setup-python@v5
         with:
@@ -52,12 +56,22 @@ jobs:
             --input demos/briefing.daily.v0.json \
             --out demos/briefing.daily.v0.html
 
+      - name: Restore professional B (market snapshot cache)
+        if: steps.gate.outputs.should_run == 'true'
+        uses: actions/cache/restore@v4
+        with:
+          path: demos/briefing.pro-payload.v0.json
+          key: pro-briefing-payload-v0-${{ runner.os }}-${{ steps.utc_ymd.outputs.ymd }}
+          restore-keys: |
+            pro-briefing-payload-v0-${{ runner.os }}-
+
       - name: Render professional HTML (EPIC-11)
         if: steps.gate.outputs.should_run == 'true'
         env:
           BRIEFING_LLM_BASE_URL: ${{ secrets.BRIEFING_LLM_BASE_URL }}
           BRIEFING_LLM_API_KEY: ${{ secrets.BRIEFING_LLM_API_KEY }}
           BRIEFING_LLM_MODEL: ${{ secrets.BRIEFING_LLM_MODEL }}
+          BRIEFING_PRO_PAYLOAD_PATH: demos/briefing.pro-payload.v0.json
         run: |
           uv run python -m professional_briefing.cli render-professional \
             --v0 demos/briefing.daily.v0.json \

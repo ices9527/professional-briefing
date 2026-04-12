@@ -11,6 +11,7 @@ import httpx
 from professional_briefing.compose_briefing import build_briefing_document_dict
 from professional_briefing.config import (
     ProfessionalRenderEnv,
+    finnhub_api_key,
     load_compose_config,
     load_feishu_config,
     load_llm_settings_for_professional_overview,
@@ -21,6 +22,7 @@ from professional_briefing.errors import ERROR_SPECS, ErrorCode
 from professional_briefing.feishu_text import compose_feishu_text
 from professional_briefing.hk_calendar import should_run_daily_briefing
 from professional_briefing.pipeline import send_feishu_rich_fanout, send_feishu_text_fanout
+from professional_briefing.pro_market_snapshot import main_cli as main_update_market_snapshot
 from professional_briefing.pro_overview_llm import (
     fallback_overview_paragraphs,
     generate_overnight_overview_paragraphs,
@@ -266,6 +268,27 @@ def cmd_render_professional(args: argparse.Namespace) -> int:
     out_path.write_text(html_out, encoding="utf-8")
     print(str(out_path))
     return 0
+
+
+def cmd_update_market_snapshot(args: argparse.Namespace) -> int:
+    root = _repo_root()
+    tickers = Path(args.tickers)
+    if not tickers.is_absolute():
+        tickers = root / tickers
+    env_pro = load_professional_render_env(root)
+    payload = Path(args.pro_payload) if args.pro_payload else env_pro.pro_payload_path
+    if not payload.is_absolute():
+        payload = root / payload
+    pro_schema = Path(args.pro_schema)
+    if not pro_schema.is_absolute():
+        pro_schema = root / pro_schema
+    key = finnhub_api_key()
+    return main_update_market_snapshot(
+        tickers_yaml=tickers,
+        payload_path=payload,
+        pro_schema_path=pro_schema,
+        finnhub_key=key,
+    )
 
 
 def cmd_daily_gate(_args: argparse.Namespace) -> int:

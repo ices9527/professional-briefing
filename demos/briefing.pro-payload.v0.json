@@ -1,1 +1,90 @@
-{}
+{
+  "pro_market_snapshot": [
+    {
+      "name": "上证指数",
+      "symbol": "sse_composite",
+      "price": "3986.22",
+      "source_attribution": "AKShare 聚合公开源（字段与延迟以数据源为准）",
+      "change_pct": "+0.51%",
+      "currency": "点"
+    },
+    {
+      "name": "沪深300",
+      "symbol": "csi300",
+      "price": "4636.57",
+      "source_attribution": "AKShare 聚合公开源（字段与延迟以数据源为准）",
+      "change_pct": "+1.54%",
+      "currency": "点"
+    },
+    {
+      "name": "恒生指数",
+      "symbol": "hsi",
+      "price": "25893.54",
+      "source_attribution": "AKShare 聚合公开源（字段与延迟以数据源为准）",
+      "change_pct": "+0.55%",
+      "currency": "点"
+    },
+    {
+      "name": "恒生科技",
+      "symbol": "hstech",
+      "price": "4860.26",
+      "source_attribution": "AKShare 聚合公开源（字段与延迟以数据源为准）",
+      "change_pct": "+0.80%",
+      "currency": "点"
+    },
+    {
+      "name": "标普500",
+      "symbol": "sp500",
+      "price": "6816.89",
+      "source_attribution": "Yahoo Finance / yfinance（非官方接口，延迟与完整性不保证）",
+      "change_pct": "-0.11%",
+      "currency": "点",
+      "quote_time": "2026-04-10 00:00 UTC"
+    },
+    {
+      "name": "纳斯达克",
+      "symbol": "nasdaq_ixic",
+      "price": "22902.89",
+      "source_attribution": "Yahoo Finance / yfinance（非官方接口，延迟与完整性不保证）",
+      "change_pct": "+0.35%",
+      "currency": "点",
+      "quote_time": "2026-04-10 00:00 UTC"
+    },
+    {
+      "name": "比特币",
+      "symbol": "btc",
+      "price": "71839.1600",
+      "source_attribution": "Finnhub（延迟依套餐与标的而定，非交易所实时）",
+      "change_pct": "-1.52%",
+      "currency": "USD",
+      "quote_time": "2026-04-12 02:48 UTC"
+    },
+    {
+      "name": "布伦特原油",
+      "symbol": "brent",
+      "price": "95.20",
+      "source_attribution": "Yahoo Finance / yfinance（非官方接口，延迟与完整性不保证）",
+      "change_pct": "-0.75%",
+      "currency": "USD/桶",
+      "quote_time": "2026-04-10 00:00 UTC"
+    },
+    {
+      "name": "美元指数",
+      "symbol": "dxy",
+      "price": "98.65",
+      "source_attribution": "Yahoo Finance / yfinance（非官方接口，延迟与完整性不保证）",
+      "change_pct": "-0.17%",
+      "currency": "点",
+      "quote_time": "2026-04-10 00:00 UTC"
+    },
+    {
+      "name": "人民币汇率",
+      "symbol": "usdcny",
+      "price": "6.8284",
+      "source_attribution": "Yahoo Finance / yfinance（非官方接口，延迟与完整性不保证）",
+      "change_pct": "-0.04%",
+      "currency": "CNY/USD",
+      "quote_time": "2026-04-11 00:00 UTC"
+    }
+  ]
+}

@@ -20,6 +20,7 @@
 | `BRIEFING_FEISHU_APP_ID` | 飞书应用 App ID |
 | `BRIEFING_FEISHU_APP_SECRET` | 飞书应用 Secret |
 | `BRIEFING_FEISHU_CHAT_IDS` | 逗号分隔群 `chat_id` |
+| `BRIEFING_FINNHUB_API_KEY` | **EPIC-11 市场快照**：Finnhub REST（国际链主源）；见 [`epic-11-professional-edition-briefing.md`](epic-11-professional-edition-briefing.md) §5.0.4；**独立 workflow** `pro-market-snapshot-daily.yml` 已注入 |
 
 配图 **无** 单独 Secrets：由 compose 写入的 **`*.sidecar.json`**（RSS HTTPS `enclosure`）或 workflow 中 **`send --image-url`**（若你自行在 `briefing-daily.yml` 增加该参数）提供。详见 [`epic-2.md`](epic-2.md) §5 Q2。
 
@@ -44,6 +45,15 @@
 | `BRIEFING_PRO_OVERVIEW_LLM_SKIP` | 调试：跳过综述 LLM（`1`/`true`），生产勿长期开启 |
 | `BRIEFING_PRO_OVERVIEW_MAX_RETRIES` | 综述 LLM 失败重试次数，默认 `2` |
 | `BRIEFING_LLM_*` | 与 EPIC-2 共用，供隔夜综述调用 |
+| `BRIEFING_FINNHUB_API_KEY` | 市场快照独立 workflow：Finnhub；与 `.env` / **Actions Secrets** 同名 |
+
+### 市场快照（`pro-market-snapshot-daily.yml` + `update-market-snapshot`）
+
+- **定时**：**22:00 UTC** ≈ **次日 06:00 Asia/Shanghai**，早于 `briefing-daily`（23:00 UTC）约 1 小时。
+- **CLI**：`uv run python -m professional_briefing.cli update-market-snapshot`（可选 `--tickers`、`--pro-payload`、`--pro-schema`）。
+- **与 `briefing-daily` 衔接**：两 workflow 各自 checkout，通过 **GitHub Actions `actions/cache`** 传递同一文件（默认 **`demos/briefing.pro-payload.v0.json`**）。**Cache key** 形如 `pro-briefing-payload-v0-Linux-YYYYMMDD`（`YYYYMMDD` 为 **UTC 日期**，与两 workflow 内 `date -u +%Y%m%d` 一致）。`briefing-daily` 在 **Render professional HTML** 前 **restore**；快照 workflow 在更新后 **save**。
+- **Secrets**：`BRIEFING_FINNHUB_API_KEY`（国际链主源；大中华区以 AKShare / yfinance / 新浪为主，见 EPIC-11 **§5.0.4**）。
+- **可选**：`BRIEFING_FINNHUB_REQUEST_INTERVAL_MS`（默认 `350`）控制相邻 Finnhub 请求间隔，减轻免费层限流。
 
 详见 [`epic-11-professional-edition-briefing.md`](epic-11-professional-edition-briefing.md)。
 
